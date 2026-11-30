@@ -1,8 +1,8 @@
 import os
 
-from env_setup import env_setup
-from ui import AppUI
-from spotify import SpotifyClient
+from py_spot_analyzer.env_setup import env_setup
+from py_spot_analyzer.spotify import SpotifyClient
+from py_spot_analyzer.ui import AppUI
 
 
 def main():

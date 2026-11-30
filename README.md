@@ -12,16 +12,15 @@ Today the app shows your account name and the number of your liked tracks. Work 
 
 - A Spotify account with **Premium**. Since March 2026, Spotify requires Premium for the owner of a development-mode app.
 - A Spotify app from the [developer dashboard](https://developer.spotify.com/dashboard) (Client ID, Client Secret, Redirect URI).
-- Python 3.10+ and Poetry (until the move to `uv`, see the roadmap).
+- [uv](https://docs.astral.sh/uv/getting-started/installation/). It also installs Python 3.12+ when needed.
 
 ### Installation
 
-1. **Install Poetry:** Follow the link (https://python-poetry.org/docs/) for setup instructions.
-2. **Clone the Repository:** Run `git clone https://github.com/vldtsw/py_spot_analyzer.git`.
-3. **Install Dependencies:** In the project directory (`cd py_spot_analyzer`), run `poetry install`.
-4. **Environment Variables Setup:** If needed, run `poetry run python env_setup.py`. It asks for the Client ID, Client Secret and Redirect URI and writes them to `.env`. The app also runs this step on the first start when `.env` is missing.
+1. **Clone the Repository:** Run `git clone git@github.com:vldtsw/py_spot_analyzer.git`.
+2. **Install Dependencies:** In the project directory (`cd py_spot_analyzer`), run `uv sync`.
+3. **Environment Variables Setup:** The app asks for the Client ID, Client Secret and Redirect URI on the first start, when `.env` is missing, and writes them to `.env`.
    - Use the Redirect URI `http://127.0.0.1:8989/login`, both in the developer dashboard and in `.env`. Since 27 November 2025, Spotify rejects `localhost` and HTTP redirect URIs, except for the loopback IP `127.0.0.1` ([Spotify docs](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri)).
-5. **Run the Application:** Run `poetry run python main.py` from the project directory. Press `q` to quit.
+4. **Run the Application:** Run `uv run py-spot-analyzer` from the project directory. Press `q` to quit.
 
 On the first run, a browser opens for the Spotify login. The login token is saved in `.cache` in the project directory.
 
@@ -31,8 +30,8 @@ v1.0 is a fixed list. Anything else goes to "Later".
 
 **Setup**
 
-- Move from Poetry to `uv`, with a `src/py_spot_analyzer/` package and a `py-spot-analyzer` command.
-- Python `>=3.12`.
+- Move from Poetry to `uv`, with a `src/py_spot_analyzer/` package and a `py-spot-analyzer` command. (done)
+- Python `>=3.12`. (done)
 - `pytest` tests for the statistics code (recorded Spotify responses, no live calls).
 
 **Features from the Spotify Web API**

@@ -1,17 +1,24 @@
-[tool.poetry]
-name = "spotify-analitics"
+[project]
+name = "py-spot-analyzer"
 version = "0.1.0"
-description = ""
-authors = ["Your Name <you@example.com>"]
+description = "Console app with Spotify Wrapped-like statistics about your own Spotify account"
 readme = "README.md"
+authors = [{ name = "Vlad Tsvigun" }]
+requires-python = ">=3.12"
+dependencies = [
+    "python-dotenv>=1.2.4",
+    "spotipy>=2.26.0",
+    "urwid>=5.2.1",
+]
 
-[tool.poetry.dependencies]
-python = "^3.10"
-urwid = "^2.6.9"
-spotipy = "^2.23.0"
-python-dotenv = "^1.0.1"
-
+[project.scripts]
+py-spot-analyzer = "py_spot_analyzer.main:main"
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.12.0,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

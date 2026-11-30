@@ -34,12 +34,12 @@ class UI:
             # urwid.Text(markup="Additional Text Widget", align="center"),
         ]
 
-        self.header: urwid.AttrWrap = urwid.AttrWrap(
-            w=urwid.Text(markup=self.text_header, align="center"), attr="header"
+        self.header: urwid.AttrMap = urwid.AttrMap(
+            urwid.Text(markup=self.text_header, align="center"), "header"
         )
 
         self.listbox: urwid.ListBox = urwid.ListBox(body=urwid.SimpleListWalker(self.listbox_content))
-        self.body: urwid.AttrWrap = urwid.AttrWrap(w=self.listbox, attr="body")
+        self.body: urwid.AttrMap = urwid.AttrMap(self.listbox, "body")
 
         self.frame: urwid.Frame = urwid.Frame(header=self.header, body=self.body)
 
