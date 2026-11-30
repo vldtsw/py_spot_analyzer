@@ -1,73 +1,185 @@
+from typing import Any
+
 import urwid
 
+from py_spot_analyzer.spotify import SpotifyClient
 
-class UI:
-    palette: list[tuple[str, str, str]] = [
-        ("body", "black", "light gray"),
-    ]
+PALETTE: list[tuple[str, str, str]] = [
+    ("header", "white,bold", "dark blue"),
+    ("tab", "light gray", "dark blue"),
+    ("tab_active", "black,bold", "light gray"),
+    ("body", "black", "light gray"),
+    ("footer", "white", "dark blue"),
+    ("error", "dark red,bold", "light gray"),
+]
 
-    COLUMNS_PADDING: int = 2
+PADDING: int = 2
 
-    def __init__(self):
-        self.text_header: str = "Spotify Analytics"
 
-        self.text_exit: urwid.Text = urwid.Text("Press q to exit", align="right")
-
-        left_column_text: list[str] = ["Account Name:", "Number of Liked Tracks:"]
-        self.left_column: list[urwid.Text] = [urwid.Text(line) for line in left_column_text]
-
-        self.account_name_text: urwid.Text = urwid.Text("")
-        self.num_liked_tracks_text: urwid.Text = urwid.Text("")
-
-        self.left_pile: urwid.Pile = urwid.Pile(
-            urwid.Padding(w=w, left=self.COLUMNS_PADDING, right=0)
-            for w in self.left_column
+def rows_view(rows: list[tuple[str, str]]) -> urwid.Widget:
+    """A two-column label/value list."""
+    width = max(len(label) for label, _ in rows) + 4
+    return urwid.ListBox(
+        urwid.SimpleListWalker(
+            [
+                urwid.Columns([(width, urwid.Text(label)), urwid.Text(value)])
+                for label, value in rows
+            ]
         )
-        self.right_pile: urwid.Pile = urwid.Pile(
-            urwid.Padding(w=w, left=0, right=self.COLUMNS_PADDING)
-            for w in [self.account_name_text, self.num_liked_tracks_text]
-        )
-
-        self.listbox_content: list = [
-            urwid.Padding(w=self.text_exit, left=0, right=self.COLUMNS_PADDING),
-            urwid.Columns(widget_list=[self.left_pile, self.right_pile]),
-            # urwid.Text(markup="Additional Text Widget", align="center"),
-        ]
-
-        self.header: urwid.AttrMap = urwid.AttrMap(
-            urwid.Text(markup=self.text_header, align="center"), "header"
-        )
-
-        self.listbox: urwid.ListBox = urwid.ListBox(body=urwid.SimpleListWalker(self.listbox_content))
-        self.body: urwid.AttrMap = urwid.AttrMap(self.listbox, "body")
-
-        self.frame: urwid.Frame = urwid.Frame(header=self.header, body=self.body)
-
-    def update_account_info(self, account_name: str, num_liked_tracks: int):
-        self.account_name_text.set_text(markup=account_name)
-        self.num_liked_tracks_text.set_text(markup=str(num_liked_tracks))
-
-    def run(self) -> None:
-        urwid.MainLoop(
-            widget=self.frame, palette=self.palette, unhandled_input=self.q_exit
-        ).run()
-
-    @staticmethod
-    def q_exit(key) -> None:
-        if key in {"Q", "q"}:
-            raise urwid.ExitMainLoop()
+    )
 
 
-class AppUI:
-    def __init__(self, client):
-        self.ui = UI()
+def message_view(markup: Any) -> urwid.Widget:
+    return urwid.Filler(urwid.Text(markup), valign="top")
+
+
+class Tab:
+    """One screen of the app. `load` may block and may raise; its result is cached."""
+
+    title: str = ""
+
+    def load(self) -> Any:
+        raise NotImplementedError
+
+    def view(self, data: Any) -> urwid.Widget:
+        raise NotImplementedError
+
+    def keypress(self, key: str) -> bool:
+        """Handle a tab-specific key. Return True when the data must be loaded again."""
+        return False
+
+
+class PlaceholderTab(Tab):
+    def __init__(self, title: str):
+        self.title = title
+
+    def load(self) -> None:
+        return None
+
+    def view(self, data: None) -> urwid.Widget:
+        return message_view("Coming in a later v1.0 step.")
+
+
+class OverviewTab(Tab):
+    title = "Overview"
+
+    def __init__(self, client: SpotifyClient):
         self.client = client
 
-    def run(self) -> None:
-        account_name: str = self.client.get_account_name()
-        num_liked_tracks: int = self.client.get_num_liked_tracks()
+    def load(self):
+        return self.client.get_overview()
 
-        self.ui.update_account_info(
-            account_name=account_name, num_liked_tracks=num_liked_tracks
+    def view(self, data) -> urwid.Widget:
+        return rows_view(
+            [
+                ("Account name:", data.account_name),
+                ("Liked tracks:", str(data.liked_tracks)),
+                ("Saved albums:", str(data.saved_albums)),
+                ("Followed artists:", str(data.followed_artists)),
+                ("Playlists:", f"{data.own_playlists} own · {data.followed_playlists} followed"),
+            ]
         )
-        self.ui.run()
+
+
+class App:
+    def __init__(self, tabs: list[Tab]):
+        self.tabs = tabs
+        self.current = 0
+        self.data: dict[int, Any] = {}
+        self.errors: dict[int, str] = {}
+
+        self.tab_bar = urwid.Text("")
+        header = urwid.Pile(
+            [
+                urwid.AttrMap(urwid.Text("Spotify Analytics", align="center"), "header"),
+                urwid.AttrMap(self.tab_bar, "tab"),
+            ]
+        )
+        footer = urwid.AttrMap(
+            urwid.Text(f" 1-{len(tabs)} / Tab: switch tab   r: retry   q: quit"), "footer"
+        )
+        self.body = urwid.AttrMap(urwid.Padding(message_view(""), left=PADDING, right=PADDING), "body")
+        self.frame = urwid.Frame(header=header, body=self.body, footer=footer)
+        self.loop: urwid.MainLoop | None = None
+
+    # --- state -------------------------------------------------------------
+
+    def show(self, index: int) -> None:
+        self.current = index
+        self._update_tab_bar()
+        if index in self.data or index in self.errors:
+            self._set_body(self._view(index))
+            return
+        self._set_body(message_view("Loading…"))
+        if self.loop is None:
+            self._load(index)
+        else:
+            # Let urwid draw "Loading…" before the blocking API call.
+            self.loop.set_alarm_in(0, lambda *_: self._load(index))
+
+    def _load(self, index: int) -> None:
+        try:
+            self.data[index] = self.tabs[index].load()
+            self.errors.pop(index, None)
+        except Exception as error:  # noqa: BLE001 - any failure is shown in the tab
+            self.errors[index] = str(error) or type(error).__name__
+        if index == self.current:
+            self._set_body(self._view(index))
+
+    def _view(self, index: int) -> urwid.Widget:
+        if index in self.errors:
+            return message_view(
+                [("error", "Error: "), self.errors[index], "\n\nPress r to retry."]
+            )
+        return self.tabs[index].view(self.data[index])
+
+    def reload(self, index: int) -> None:
+        self.data.pop(index, None)
+        self.errors.pop(index, None)
+        self.show(index)
+
+    # --- widgets -----------------------------------------------------------
+
+    def _set_body(self, widget: urwid.Widget) -> None:
+        self.body.original_widget.original_widget = widget
+
+    def _update_tab_bar(self) -> None:
+        markup: list = []
+        for i, tab in enumerate(self.tabs):
+            style = "tab_active" if i == self.current else "tab"
+            markup.append((style, f" {i + 1} {tab.title} "))
+        self.tab_bar.set_text(markup)
+
+    # --- input -------------------------------------------------------------
+
+    def handle_key(self, key: str) -> None:
+        if key in ("q", "Q"):
+            raise urwid.ExitMainLoop()
+        if key.isdigit() and 1 <= int(key) <= len(self.tabs):
+            self.show(int(key) - 1)
+        elif key == "tab":
+            self.show((self.current + 1) % len(self.tabs))
+        elif key == "shift tab":
+            self.show((self.current - 1) % len(self.tabs))
+        elif key == "r" and self.current in self.errors:
+            self.reload(self.current)
+        elif self.tabs[self.current].keypress(key):
+            self.reload(self.current)
+
+    def run(self) -> None:
+        self.loop = urwid.MainLoop(self.frame, palette=PALETTE, unhandled_input=self.handle_key)
+        self.show(0)
+        self.loop.run()
+
+
+def build_app(client: SpotifyClient) -> App:
+    return App(
+        [
+            OverviewTab(client),
+            PlaceholderTab("Top artists"),
+            PlaceholderTab("Top tracks"),
+            PlaceholderTab("Recently played"),
+            PlaceholderTab("Listening time"),
+            PlaceholderTab("Wrapped"),
+        ]
+    )

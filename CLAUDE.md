@@ -14,21 +14,21 @@ Managed with uv (`pyproject.toml` + committed `uv.lock`, Python `>=3.12`, build 
 uv sync                                        # install dependencies (incl. dev group: pytest)
 uv run py-spot-analyzer                        # run the app (q / Q quits); asks for credentials if .env is missing
 uv run python -m py_spot_analyzer.env_setup    # rewrite .env interactively
-uv run pytest                                  # tests (tests/ — none yet)
+uv run pytest                                  # tests
 uv run pytest tests/test_x.py::test_name       # a single test
 ```
 
-No linter or formatter is configured. The UI can be checked without a terminal by rendering the frame: `UI().frame.render((cols, rows)).text`.
+No linter or formatter is configured. The UI can be checked without a terminal: build `build_app(fake_client)`, call `show(i)` / `handle_key(key)` (without a running loop, `show` loads synchronously), then read `app.frame.render((cols, rows)).text`.
 
 ## Architecture
 
 Package `src/py_spot_analyzer/` (entry point `py-spot-analyzer` → `main:main`); always run from the repo root:
 
-- `main.py` — entry. If `.env` is missing in the current directory it runs `env_setup()` first, then builds `SpotifyClient` and `AppUI`.
-- `spotify.py` — `SpotifyClient` wraps `spotipy` with `SpotifyOAuth`. Credentials come from `.env` via `python-dotenv`: `SPOTIPY_CLIENT_ID`, `SPOTIPY_CLIENT_SECRET`, `SPOTIPY_REDIRECT_URI`. The OAuth scope is only `user-library-read`; any new endpoint that needs another scope must add it here.
-- `ui.py` — two layers:
-  - `UI` builds the urwid widget tree (header, two-column `Pile` of labels/values, `ListBox`, `Frame`) and owns the `MainLoop`.
-  - `AppUI` is the glue: it fetches all data from the client once, pushes it into `UI` via `update_account_info()`, then starts the loop. Adding a statistic means: a client method in `spotify.py`, a label + value widget in `UI`, and a fetch/update call in `AppUI.run()`.
+- `main.py` — entry. If `.env` is missing in the current directory it runs `env_setup()` first. It calls `SpotifyClient.login()` **before** the UI starts, because a missing/out-of-scope token opens a browser login that would break the urwid screen.
+- `spotify.py` — `SpotifyClient` wraps `spotipy` with `SpotifyOAuth`. Credentials come from `.env` via `python-dotenv`: `SPOTIPY_CLIENT_ID`, `SPOTIPY_CLIENT_SECRET`, `SPOTIPY_REDIRECT_URI` (must be a `127.0.0.1` loopback URI with a port; Spotify rejects `localhost`). `SCOPES` holds every scope v1.0 needs; changing it makes spotipy discard the cached token and log in again. Statistics logic lives here as pure functions/dataclasses (e.g. `count_playlists`, `Overview`) so it can be tested; `SpotifyClient(sp=fake)` accepts a fake `spotipy.Spotify`.
+- `ui.py` — `App` owns the urwid `Frame` (title, tab bar, body, footer) and `MainLoop`. Each screen is a `Tab` subclass with `load()` (blocking API call, may raise), `view(data)` (returns a widget) and optional `keypress(key)` (return True to reload). `App` loads a tab lazily on first open (shows "Loading…" via a 0-second alarm first), caches the result in memory, and shows any exception in the tab with `r` to retry. Keys: `1`–`6`, `Tab`/`Shift+Tab`, `q`. `build_app()` defines the tab list; a new feature is a client method + a `Tab` subclass registered there.
 - `env_setup.py` — prompts for the three credentials and writes `.env`.
+
+Tests (`tests/`) use only hand-written fake data in `tests/fixtures/` and a `FakeSpotify` in `conftest.py` — never real account data. They cover the statistics logic, not the urwid screens.
 
 Runtime files in the working directory (git-ignored): `.env` (credentials) and `.cache` (spotipy's OAuth token cache). Both are resolved relative to the current directory, so always run from the repo root.

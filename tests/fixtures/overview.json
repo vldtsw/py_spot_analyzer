@@ -1,0 +1,24 @@
+{
+  "current_user": {"id": "fake_user", "display_name": "Fake User"},
+  "saved_tracks": {"items": [{}], "total": 849, "next": "page2"},
+  "saved_albums": {"items": [{}], "total": 42, "next": "page2"},
+  "followed_artists": {"artists": {"items": [{}], "total": 17, "next": "page2"}},
+  "playlists_pages": [
+    {
+      "items": [
+        {"name": "Mine 1", "owner": {"id": "fake_user"}},
+        {"name": "Spotify mix", "owner": {"id": "spotify"}}
+      ],
+      "total": 4,
+      "next": "page2"
+    },
+    {
+      "items": [
+        {"name": "Mine 2", "owner": {"id": "fake_user"}},
+        {"name": "Friend's list", "owner": {"id": "a_friend"}}
+      ],
+      "total": 4,
+      "next": null
+    }
+  ]
+}
