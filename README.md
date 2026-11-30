@@ -2,11 +2,68 @@
 
 Dive into your Spotify listening habits with this Python-based analyzer! Gain insights into your music preferences and discover hidden trends, just like your annual Spotify Wrapped. This project provides a console-based interface (powered by the urwid library) to analyze your Spotify data, offering unique perspectives on your musical journey.
 
-**Installation:**
+A personal tool: it reads only your own account.
 
-1. **Install Poetry:** Follow the link (https://python-poetry.org/docs/) for setup instructions (recommended for isolated environments).
-2. **Clone the Repository:** Run `git clone https://github.com/vldtsw/py_spot_analyzer.git` to download the project files.
-3. **Activate Virtual Environment:** Switch to the project directory (`cd py_spot_analyzer`) and execute `poetry shell` to activate the isolated environment.
-4. **Install Dependencies:** Use `poetry install` to download required packages.
-5. **Environment Variables Setup:** If needed, run `poetry run python env_setup.py` to configure environment variables.
-6. **Run the Application:** Initiate the analyzer with `poetry run python main.py`.
+### Status
+
+Today the app shows your account name and the number of your liked tracks. Work on v1.0 is in progress (see the roadmap below).
+
+### Requirements
+
+- A Spotify account with **Premium**. Since March 2026, Spotify requires Premium for the owner of a development-mode app.
+- A Spotify app from the [developer dashboard](https://developer.spotify.com/dashboard) (Client ID, Client Secret, Redirect URI).
+- Python 3.10+ and Poetry (until the move to `uv`, see the roadmap).
+
+### Installation
+
+1. **Install Poetry:** Follow the link (https://python-poetry.org/docs/) for setup instructions.
+2. **Clone the Repository:** Run `git clone https://github.com/vldtsw/py_spot_analyzer.git`.
+3. **Install Dependencies:** In the project directory (`cd py_spot_analyzer`), run `poetry install`.
+4. **Environment Variables Setup:** If needed, run `poetry run python env_setup.py`. It asks for the Client ID, Client Secret and Redirect URI and writes them to `.env`. The app also runs this step on the first start when `.env` is missing.
+   - Use the Redirect URI `http://127.0.0.1:8989/login`, both in the developer dashboard and in `.env`. Since 27 November 2025, Spotify rejects `localhost` and HTTP redirect URIs, except for the loopback IP `127.0.0.1` ([Spotify docs](https://developer.spotify.com/documentation/web-api/concepts/redirect_uri)).
+5. **Run the Application:** Run `poetry run python main.py` from the project directory. Press `q` to quit.
+
+On the first run, a browser opens for the Spotify login. The login token is saved in `.cache` in the project directory.
+
+### Roadmap: v1.0
+
+v1.0 is a fixed list. Anything else goes to "Later".
+
+**Setup**
+
+- Move from Poetry to `uv`, with a `src/py_spot_analyzer/` package and a `py-spot-analyzer` command.
+- Python `>=3.12`.
+- `pytest` tests for the statistics code (recorded Spotify responses, no live calls).
+
+**Features from the Spotify Web API**
+
+1. **Overview:** account name, liked tracks, saved albums, followed artists, playlists.
+2. **Top artists:** up to 50, for the last 4 weeks, 6 months or 1 year.
+3. **Top tracks:** up to 50, for the same periods.
+4. **Recently played:** the last 50 plays (the API gives no more).
+
+**Features from your Spotify data export (optional)**
+
+The Web API has no listening time and no full history. These features read your **Extended streaming history** from `data/` (see [Getting your Spotify data export](#getting-your-spotify-data-export)). Without an export, they show "No export loaded".
+
+5. **Listening time:** minutes listened per year, over the whole account lifetime.
+6. **Your Wrapped:** the top artists and tracks by time played, for a year you choose.
+
+### Getting your Spotify data export
+
+Features 5 and 6 need the **Extended streaming history** package. It covers your whole account lifetime. The "Account data" package is not enough, because its streaming history covers only the past year.
+
+1. Log in at spotify.com and open the [Account Privacy](https://www.spotify.com/account/privacy/) page.
+2. In the **Download your data** tool, select **Extended streaming history**. Spotify offers three packages (Account data, Extended streaming history, Technical log information). You can request them separately or all at once.
+3. Wait for Spotify to deliver the data. Spotify's support pages do not state the delivery time. Third-party reports say it can take up to 30 days, so request it early.
+4. Unzip the ZIP file into `data/` in the project directory. It contains several JSON files and a "Read Me First - Extended Streaming History" file that describes each field.
+
+`data/` is git-ignored, because the export contains private data (for example, IP addresses and your full listening history). If the tool does not work for you, you can also ask privacy@spotify.com for the data.
+
+Sources: [Data rights and privacy settings](https://support.spotify.com/us/article/data-rights-and-privacy-settings/), [Understanding my data](https://support.spotify.com/us/article/understanding-your-data/).
+
+### Later (not in v1.0)
+
+- Genres (Spotify marks artist genres as deprecated, and they can be empty).
+- Listening by hour or weekday.
+- A background job that saves recently played tracks to build your own history.
