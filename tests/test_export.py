@@ -7,6 +7,7 @@ import pytest
 from py_spot_analyzer.export import (
     NoExportError,
     Wrapped,
+    device_family,
     find_history_files,
     listening,
     load_plays,
@@ -39,8 +40,8 @@ def test_load_plays_without_files_raises(tmp_path):
 
 
 def test_parse_plays_keeps_music_only_and_drops_duplicates(plays):
-    # 9 rows: 1 exact duplicate, 1 podcast episode, 1 audiobook.
-    assert len(plays) == 6
+    # 10 rows: 1 exact duplicate, 1 podcast episode, 1 audiobook.
+    assert len(plays) == 7
     assert {play.track_uri for play in plays} == {
         "spotify:track:fakeA",
         "spotify:track:fakeB",
@@ -74,7 +75,25 @@ def test_wrapped_tops_by_time_and_newest_track_name(plays):
             ("Song B", "Artist Two", 4),
             ("Song C", "Artist Two", 2),
         ],
+        top_albums=[("Album Two", "Artist Two", 6), ("Album One", "Artist One", 5)],
+        plays=5,
+        skips=1,  # the 10 s play of Song B
+        shuffle_minutes=6,  # 2 + 4 min
+        offline_minutes=4,
+        devices=[("Android", 6), ("Linux", 5)],
+        countries=[("UA", 6), ("ZZ", 5)],
     )
+
+
+def test_device_family_groups_the_raw_platform_text():
+    assert device_family("Android OS 11 API 30 (Google, Pixel 4a)") == device_family("android") == "Android"
+    assert device_family("Linux Ubuntu Core 18 (snap package) [x86-64 0]") == "Linux"
+    assert device_family("web_player windows 10;firefox 94.0;desktop") == "Web player"
+    assert device_family("Windows 10 (10.0.17763; x64)") == "Windows"
+    assert device_family("iOS 17.1 (iPhone15,2)") == "iOS"
+    assert device_family("OS X 14.1.0 [arm 2]") == "macOS"
+    assert device_family("Partner google cast;Onkyo_TX-NR686;;4.1.5") == "Speakers and TV"
+    assert device_family(None) == "Other"
 
 
 def test_wrapped_limits_to_top_n(plays):
@@ -194,3 +213,31 @@ def test_listening_without_plays():
     result = listening([], 2024)
 
     assert result.total_minutes == 0 and result.daily == [] and result.busiest_hour is None
+
+
+def test_wrapped_tab_shows_habits_devices_and_countries():
+    app = build_app(None, ExportHistory(lambda: load_plays(EXPORT, tz=KYIV)))
+    app.show(5)
+    app.handle_key("left")  # 2024
+
+    screen = render(app, (120, 60))
+    for text in ("20%", "Skipped", "55%", "Shuffle", "36%", "Offline", "Album Two — Artist Two"):
+        assert text in screen
+    assert screen.index("Android") < screen.index("Linux")  # devices, most minutes first
+    assert "UA" in screen and "Unknown" in screen  # ZZ is the export's code for an unknown country
+
+
+def test_left_at_the_first_period_shows_a_notice():
+    app = build_app(None, ExportHistory(lambda: load_plays(EXPORT, tz=KYIV)))
+    app.show(5)
+    for _ in range(4):  # 2025 -> 2024 -> 2023 -> All time, then one more
+        app.handle_key("left")
+
+    assert "All time is the first period" in render(app).splitlines()[-1]
+
+
+def test_footer_tells_once_when_the_export_is_loaded():
+    app = build_app(None, ExportHistory(lambda: load_plays(EXPORT, tz=KYIV)))
+    app.show(4)
+
+    assert "Export loaded: 7 plays" in render(app).splitlines()[-1]

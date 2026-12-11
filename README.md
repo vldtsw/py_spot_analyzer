@@ -66,7 +66,7 @@ v1.0 is a fixed list. Anything else goes to "Later".
 The Web API has no listening time and no full history. These features read your **Extended streaming history** from `data/` (see [Getting your Spotify data export](#getting-your-spotify-data-export)). Without an export, they show "No export loaded".
 
 5. **Listening time:** minutes listened per year, over the whole account lifetime. (done)
-6. **Your Wrapped:** the top artists and tracks by time played, for a year you choose (`[`/`]` changes the year). (done)
+6. **Your Wrapped:** the top artists and tracks by time played, for a year you choose. (done)
 
 ### Getting your Spotify data export
 

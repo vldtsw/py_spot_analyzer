@@ -263,3 +263,27 @@ def drop_down(choices: Sequence[tuple[str, str]], active: str, on_pick: Callable
     )
     urwid.connect_signal(widget, "postchange", lambda w, _previous: on_pick(ids[w.selected]))
     return widget
+
+
+def percent(fraction: float) -> str:
+    """`37%`; a share above 0 that rounds to 0 shows as `<1%`."""
+    if 0 < fraction < 0.005:
+        return "<1%"
+    return f"{fraction:.0%}"
+
+
+def share_table(heading: str, items: Sequence[tuple[str, int]], total: int) -> urwid.Widget:
+    """A urwid Table: name, minutes, share of `total` and a bar scaled to the first row."""
+    most = max((value for _, value in items), default=0)
+    columns = [
+        urwid.TableColumn(heading, width=urwid.WHSettings.PACK, wrap="ellipsis"),
+        urwid.TableColumn("Minutes", width=urwid.WHSettings.PACK, align="right"),
+        urwid.TableColumn("Share", width=urwid.WHSettings.PACK, align="right"),
+        urwid.TableColumn("", width=(urwid.WHSettings.WEIGHT, 1)),
+    ]
+    rows = [
+        [name, f"{value:,}", percent(value / total if total else 0.0), _StretchBar(value / most if most else 0.0)]
+        for name, value in items
+    ]
+    table = urwid.Table(columns, rows, header_attr="dim", dividechars=2)
+    return urwid.WidgetDisable(table)  # read-only: keep the focus (and PgUp/PgDn) in the list around it

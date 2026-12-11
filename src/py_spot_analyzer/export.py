@@ -7,7 +7,7 @@ The real files differ from Spotify's "Read Me First" PDF: `ts` is ISO UTC with a
 import calendar
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, tzinfo
 from pathlib import Path
 
@@ -17,6 +17,8 @@ EXPORT_DIR: Path = Path("data")
 FILE_PATTERN: str = "Streaming_History_*.json"
 TOP_N: int = 10
 MS_PER_MINUTE: int = 60_000
+SKIP_MS: int = 30_000  # a play shorter than this counts as a skip
+UNKNOWN_COUNTRY: str = "ZZ"  # the export's code for an unknown country
 
 
 class Record(msgspec.Struct, frozen=True, gc=False):
@@ -30,6 +32,11 @@ class Record(msgspec.Struct, frozen=True, gc=False):
     spotify_track_uri: str | None = None
     master_metadata_album_artist_name: str | None = None
     master_metadata_track_name: str | None = None
+    master_metadata_album_album_name: str | None = None
+    platform: str | None = None
+    conn_country: str | None = None
+    shuffle: bool | None = None
+    offline: bool | None = None
     reason_start: str | None = None
     reason_end: str | None = None
 
@@ -50,6 +57,11 @@ class Play(msgspec.Struct, frozen=True, gc=False):  # a Struct is built much fas
     track_uri: str
     artist: str
     track: str
+    album: str = "Unknown album"
+    device: str = "Other"  # platform family, see `device_family`
+    country: str = UNKNOWN_COUNTRY
+    shuffle: bool = False
+    offline: bool = False
 
 
 @dataclass(frozen=True)
@@ -58,6 +70,40 @@ class Wrapped:
     total_minutes: int
     top_artists: list[tuple[str, int]]  # (artist, minutes)
     top_tracks: list[tuple[str, str, int]]  # (track, artist, minutes)
+    top_albums: list[tuple[str, str, int]] = field(default_factory=list)  # (album, artist, minutes)
+    plays: int = 0
+    skips: int = 0  # plays shorter than SKIP_MS
+    shuffle_minutes: int = 0
+    offline_minutes: int = 0
+    devices: list[tuple[str, int]] = field(default_factory=list)  # (device family, minutes), most first
+    countries: list[tuple[str, int]] = field(default_factory=list)  # (country code, minutes), most first
+
+    def share(self, minutes: int) -> float:
+        return minutes / self.total_minutes if self.total_minutes else 0.0
+
+    @property
+    def skip_share(self) -> float:
+        return self.skips / self.plays if self.plays else 0.0
+
+
+def device_family(platform: str | None) -> str:
+    """Group the export's raw platform text ("Android OS 11 API 30 (Google, Pixel 4a)") by OS."""
+    text = (platform or "").lower()
+    if text.startswith("web_player"):
+        return "Web player"
+    if text.startswith("partner") or "cast" in text or "sonos" in text:
+        return "Speakers and TV"
+    if text.startswith("android"):
+        return "Android"
+    if text.startswith("ios") or "iphone" in text or "ipad" in text:
+        return "iOS"
+    if text.startswith("windows"):
+        return "Windows"
+    if text.startswith(("os x", "macos", "mac os")):
+        return "macOS"
+    if "linux" in text:
+        return "Linux"
+    return "Other"
 
 
 def find_history_files(root: Path) -> list[Path]:
@@ -75,6 +121,7 @@ def parse_plays(records: Iterable[Record], tz: tzinfo | None = None) -> list[Pla
     # Local names: this loop runs once per row (about 400,000 times for a big export).
     add_seen, add_play = seen.add, plays.append
     parse_ts, fromtimestamp = datetime.fromisoformat, datetime.fromtimestamp
+    devices: dict[str | None, str] = {}  # a few dozen distinct platform texts
     for record in records:
         uri = record.spotify_track_uri
         if not uri or record in seen:
@@ -87,6 +134,13 @@ def parse_plays(records: Iterable[Record], tz: tzinfo | None = None) -> list[Pla
                 track_uri=uri,
                 artist=record.master_metadata_album_artist_name or "Unknown artist",
                 track=record.master_metadata_track_name or "Unknown track",
+                album=record.master_metadata_album_album_name or "Unknown album",
+                device=devices.get(record.platform) or devices.setdefault(
+                    record.platform, device_family(record.platform)
+                ),
+                country=record.conn_country or UNKNOWN_COUNTRY,
+                shuffle=bool(record.shuffle),
+                offline=bool(record.offline),
             )
         )
     return plays
@@ -167,14 +221,41 @@ def wrapped_by_year(plays: Iterable[Play], top_n: int = TOP_N) -> dict[int, Wrap
 
 
 def wrapped(plays: Iterable[Play], year: int | None, top_n: int = TOP_N) -> Wrapped:
-    """Total minutes and the top artists and tracks by time played in one year (None = all time)."""
-    result = tops((play for play in plays if year is None or play.played_at.year == year), top_n)
+    """What and how the user listened in one year (None = all time): tops, skips, devices."""
+    selected = [play for play in plays if year is None or play.played_at.year == year]
+    result = tops(selected, top_n)
+    album_ms: dict[tuple[str, str], int] = defaultdict(int)
+    device_ms: dict[str, int] = defaultdict(int)
+    country_ms: dict[str, int] = defaultdict(int)
+    skips = shuffle_ms = offline_ms = 0
+    for play in selected:
+        ms = play.ms_played
+        album_ms[(play.album, play.artist)] += ms
+        device_ms[play.device] += ms
+        country_ms[play.country] += ms
+        skips += ms < SKIP_MS
+        shuffle_ms += ms if play.shuffle else 0
+        offline_ms += ms if play.offline else 0
+    albums = sorted(album_ms.items(), key=lambda item: item[1], reverse=True)[:top_n]
     return Wrapped(
         year=year,
         total_minutes=result.total_minutes,
         top_artists=result.top_artists,
         top_tracks=result.top_tracks,
+        top_albums=[(album, artist, to_minutes(ms)) for (album, artist), ms in albums],
+        plays=len(selected),
+        skips=skips,
+        shuffle_minutes=to_minutes(shuffle_ms),
+        offline_minutes=to_minutes(offline_ms),
+        devices=_by_minutes(device_ms),
+        countries=_by_minutes(country_ms),
     )
+
+
+def _by_minutes(ms_by_name: dict[str, int]) -> list[tuple[str, int]]:
+    """(name, minutes), most first; names under half a minute are left out."""
+    ranked = sorted(ms_by_name.items(), key=lambda item: item[1], reverse=True)
+    return [(name, to_minutes(ms)) for name, ms in ranked if to_minutes(ms) > 0]
 
 
 @dataclass(frozen=True)

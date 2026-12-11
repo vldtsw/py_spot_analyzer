@@ -16,6 +16,7 @@ MIN_ROWS: int = 30
 SIDEBAR_WIDTH: int = 24
 SCROLL_KEYS: frozenset[str] = frozenset({"page up", "page down"})
 SPINNER_SECONDS: float = 0.08
+NOTICE_SECONDS: float = 4.0  # how long a footer message stays
 SPINNER_DELAY: float = 0.15  # loads faster than this show no spinner
 
 # The only keys: the footer shows the same list.
@@ -114,6 +115,8 @@ class App:
             [(len(title) + 1, urwid.Text(("header", title))), self.status], dividechars=2
         )
         self.footer = urwid.Text("", wrap="clip")
+        self.notices = urwid.Notifications(max_count=1, timeout=NOTICE_SECONDS, align="right", wrap="clip")
+        self.export_announced = False
         self.sidebar = Sidebar([tab.title for tab in tabs], on_select=self.show)
         self.content = urwid.WidgetPlaceholder(message_view(""))
         self.card = Card(self.content, tabs[0].title if tabs else "")
@@ -121,7 +124,14 @@ class App:
         frame = urwid.Frame(
             header=urwid.Pile([header, urwid.Divider()]),
             body=body,
-            footer=urwid.Pile([urwid.Divider(), urwid.Padding(self.footer, left=1, right=1)]),
+            footer=urwid.Pile(
+                [
+                    urwid.Divider(),
+                    urwid.Padding(
+                        urwid.Columns([(urwid.PACK, self.footer), self.notices], dividechars=2), left=1, right=1
+                    ),
+                ]
+            ),
         )
         self.frame = Root(self, urwid.AttrMap(frame, "body"))
         self.loop: urwid.MainLoop | None = None
@@ -149,6 +159,7 @@ class App:
         """Load a tab. With `keep_view` (a period change) the old content stays until the spinner shows."""
         if self.loop is None:  # headless (tests): load at once
             self._finish(index, *self._run_load(index))
+            self._announce_export()
             return
         generation = self.generation[index] = self.generation.get(index, 0) + 1
         self.loading.add(index)
@@ -192,6 +203,7 @@ class App:
         self._update_chrome()
         if ok:
             self._warm(index)
+            self._announce_export()
 
     def _finish(self, index: int, ok: bool, result: Any) -> None:
         self.views.pop(index, None)
@@ -247,6 +259,23 @@ class App:
             position = ids.index(tab.period_id()) + step
             if 0 <= position < len(ids):
                 self.pick_period(ids[position])
+            else:
+                label = tab.period_choices()[position - step][1]
+                self.notify(f"{label} is the {'first' if step < 0 else 'last'} period")
+
+    def notify(self, text: str) -> None:
+        """A short message at the right of the footer; it goes away by itself (stays when headless)."""
+        if self.loop is None:
+            self.notices.notify(("notice", text), timeout=None)
+        else:
+            self.notices.notify(("notice", text))
+
+    def _announce_export(self) -> None:
+        """Once the export is read: how many plays it has."""
+        if self.export_announced or not (self.history and self.history.span()):
+            return
+        self.export_announced = True
+        self.notify(f"Export loaded: {len(self.history.plays()):,} plays")
 
     def pick_period(self, choice: str) -> None:
         if self.tabs[self.current].select_period(choice):

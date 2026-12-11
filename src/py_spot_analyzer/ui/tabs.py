@@ -8,6 +8,8 @@ from typing import Any
 import urwid
 
 from py_spot_analyzer.export import (
+    SKIP_MS,
+    UNKNOWN_COUNTRY,
     Listening,
     Play,
     Tops,
@@ -29,8 +31,10 @@ from py_spot_analyzer.ui.widgets import (
     drop_down,
     heatmap,
     numbered_rows,
+    percent,
     ranked_rows,
     scrolling,
+    share_table,
     stat_card,
 )
 
@@ -412,18 +416,30 @@ class WrappedTab(ExportTab):
         self.load_period(ALL)
 
     def view(self, data: Wrapped) -> urwid.Widget:
+        widgets: list[urwid.Widget] = [self.period_bar(), urwid.Divider()]
+        if not data.plays:
+            return scrolling(widgets + [urwid.Text(("dim", "No plays in this period."))])
         cards = [
             stat_card(f"{data.total_minutes:,}", "Minutes"),
-            stat_card(f"{data.total_minutes // 60:,}", "Hours"),
-            stat_card(data.top_artists[0][0] if data.top_artists else "—", "Top artist"),
+            stat_card(f"{data.plays:,}", "Plays"),
+            stat_card(percent(data.skip_share), "Skipped"),
+            stat_card(percent(data.share(data.shuffle_minutes)), "Shuffle"),
+            stat_card(percent(data.share(data.offline_minutes)), "Offline"),
         ]
         tracks = [(f"{track} — {artist}", minutes) for track, artist, minutes in data.top_tracks]
-        widgets: list[urwid.Widget] = [self.period_bar(), urwid.Divider(), card_grid(cards, cell_width=23)]
-        if data.top_artists:
-            widgets += [
-                Card(urwid.Pile(ranked_rows(data.top_artists)), "Top artists"),
-                Card(urwid.Pile(ranked_rows(tracks)), "Top tracks"),
-            ]
-        else:
-            widgets += [urwid.Divider(), urwid.Text(("dim", "No plays in this period."))]
+        albums = [(f"{album} — {artist}", minutes) for album, artist, minutes in data.top_albums]
+        countries = [(country_name(code), minutes) for code, minutes in data.countries]
+        widgets += [
+            card_grid(cards, cell_width=13),
+            urwid.Text(("dim", f"Skipped: plays under {SKIP_MS // 1000} s. Shuffle, offline: share of the minutes.")),
+            Card(urwid.Pile(ranked_rows(data.top_artists)), "Top artists"),
+            Card(urwid.Pile(ranked_rows(tracks)), "Top tracks"),
+            Card(urwid.Pile(ranked_rows(albums)), "Top albums"),
+            Card(share_table("Device", data.devices, data.total_minutes), "Devices"),
+            Card(share_table("Country", countries, data.total_minutes), "Countries"),
+        ]
         return scrolling(widgets)
+
+
+def country_name(code: str) -> str:
+    return "Unknown" if code == UNKNOWN_COUNTRY else code

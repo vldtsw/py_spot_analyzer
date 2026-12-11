@@ -33,6 +33,7 @@ PALETTE: list[tuple[str, ...]] = [
     ("chip_active", "black,bold", "dark green", "standout", "#000000,bold", ACCENT),
     ("chip_focus", "black", "light gray", "standout", "#000000", HIGHLIGHT),
     ("key", "light green,bold", "default", "bold", f"{ACCENT},bold", "default"),
+    ("notice", "light green", "default", "bold", ACCENT, "default"),
     ("big", "yellow,bold", "default", "bold", f"{HIGHLIGHT},bold", "default"),
     ("rank_top", "yellow,bold", "default", "bold", f"{HIGHLIGHT},bold", "default"),
     ("spinner", "light green,bold", "default", "bold", f"{ACCENT},bold", "default"),
