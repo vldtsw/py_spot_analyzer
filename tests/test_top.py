@@ -60,3 +60,47 @@ def test_genres_tab_shows_counts_and_artists_without_genre(top_sp):
 
     app.handle_key("s")  # Artist Short has no genres
     assert "No data for this period." in render(app)
+
+
+def fake_export():
+    from pathlib import Path
+    from zoneinfo import ZoneInfo
+
+    from py_spot_analyzer.export import load_plays
+
+    root = Path(__file__).parent / "fixtures" / "streaming_history"
+    return ExportHistory(lambda: load_plays(root, tz=ZoneInfo("Europe/Kyiv")))
+
+
+def test_top_tabs_all_time_comes_from_the_export(top_sp):
+    app = build_app(SpotifyClient(sp=top_sp), fake_export())
+
+    app.show(1)
+    app.handle_key("a")
+    screen = render(app)
+    assert "All time" in screen and "until 01.01.2025" in screen
+    assert screen.index("Artist Two") < screen.index("Artist One") and "9 min" in screen
+
+    app.show(2)
+    app.handle_key("a")
+    assert "Song B — Artist Two" in render(app) and "6 min" in render(app)
+    assert all(call[1]["time_range"] != "a" for call in top_sp.calls)  # no API call for All time
+
+
+def test_genres_tab_has_no_all_time(top_sp):
+    app = build_app(SpotifyClient(sp=top_sp), fake_export())
+
+    app.show(3)
+    assert "All time" not in render(app)
+    app.handle_key("a")
+    assert len(top_sp.calls) == 1  # the key is ignored, nothing is loaded again
+
+
+def test_all_time_without_export_shows_the_error(top_sp, tmp_path):
+    from py_spot_analyzer.export import load_plays
+
+    app = build_app(SpotifyClient(sp=top_sp), ExportHistory(lambda: load_plays(tmp_path)))
+
+    app.show(1)
+    app.handle_key("a")
+    assert "No export loaded" in render(app)

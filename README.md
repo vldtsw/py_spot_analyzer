@@ -31,11 +31,12 @@ On the first run, a browser opens for the Spotify login. The login token is save
 | `1`–`6` | Open a tab |
 | `Tab` / `→`, `Shift+Tab` / `←` | Next / previous tab |
 | `s` / `m` / `l` | Top artists, Top tracks and Genres: last 4 weeks / 6 months / 1 year (starts on 6 months) |
+| `a` | Top artists and Top tracks: all time, from your data export |
 | `[` / `]` | Wrapped: older / newer year (starts on the newest year) |
 | `r` | Retry a tab that shows an error |
 | `q` | Quit |
 
-A tab loads when you first open it, and the app keeps the result until you quit. The two export tabs read the whole export once (several seconds for a big export).
+A tab loads when you first open it, and the app keeps the result until you quit. The app reads the export in the background when it starts (about 2 seconds for 400,000 plays), so the export tabs usually open at once.
 
 ### Roadmap: v1.0
 
@@ -50,7 +51,7 @@ v1.0 is a fixed list. Anything else goes to "Later".
 **Features from the Spotify Web API**
 
 1. **Overview:** account name, liked tracks, saved albums, followed artists, playlists. (done)
-2. **Top artists:** up to 50, for the last 4 weeks, 6 months or 1 year (`s`/`m`/`l`). (done)
+2. **Top artists:** up to 50, for the last 4 weeks, 6 months or 1 year (`s`/`m`/`l`). (done) With a data export, also **All time** (`a`): ranked by time played over the whole export, so it ends on the export date. The Web API has no longer period.
 3. **Top tracks:** up to 50, for the same periods. (done)
 4. **Genres:** the genres of your top 50 artists, for the same periods, with the number of artists per genre. Spotify marks artist genres as deprecated, so some artists have none; the tab shows how many. (done)
 

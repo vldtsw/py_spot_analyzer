@@ -1,5 +1,4 @@
-import json
-from datetime import UTC
+from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -12,6 +11,8 @@ from py_spot_analyzer.export import (
     load_plays,
     minutes_per_year,
     parse_plays,
+    read_records,
+    tops,
     wrapped,
     years,
 )
@@ -46,8 +47,8 @@ def test_parse_plays_keeps_music_only_and_drops_duplicates(plays):
 
 
 def test_parse_plays_uses_local_time_for_the_year():
-    records = json.loads(next(EXPORT.rglob("*.json")).read_text())
-    last_2024_utc = [r for r in records if r["ts"] == "2024-12-31T22:30:00Z"]
+    records = read_records(next(EXPORT.rglob("*.json")))
+    last_2024_utc = [r for r in records if r.ts == "2024-12-31T22:30:00Z"]
 
     assert parse_plays(last_2024_utc, tz=UTC)[0].played_at.year == 2024
     assert parse_plays(last_2024_utc, tz=KYIV)[0].played_at.year == 2025
@@ -126,3 +127,12 @@ def test_mouse_events_are_ignored(tmp_path):
     app.show(4)
     app.handle_key(("mouse press", 4, 10, 5))
     assert app.current == 4
+
+
+def test_tops_over_all_years(plays):
+    result = tops(plays)
+
+    assert result.total_minutes == 14
+    assert result.top_artists == [("Artist Two", 9), ("Artist One", 5)]
+    assert result.top_tracks[0] == ("Song B", "Artist Two", 6)
+    assert result.last_play == datetime(2025, 1, 1, 0, 30, tzinfo=KYIV)

@@ -2,7 +2,7 @@ import os
 
 from py_spot_analyzer.env_setup import env_setup
 from py_spot_analyzer.spotify import SpotifyClient
-from py_spot_analyzer.ui import build_app
+from py_spot_analyzer.ui import ExportHistory, build_app
 
 
 def main():
@@ -19,6 +19,9 @@ def main():
             print(f"Failed to set up environment: {e}")
             return
 
+    history = ExportHistory()
+    history.preload()  # runs during the login and the first API tabs
+
     try:
         client = SpotifyClient()
         client.login()
@@ -26,7 +29,7 @@ def main():
         print(f"Failed to authenticate with Spotify: {e}")
         return
 
-    build_app(client).run()
+    build_app(client, history).run()
 
 
 if __name__ == "__main__":

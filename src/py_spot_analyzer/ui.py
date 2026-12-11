@@ -1,9 +1,10 @@
+import threading
 from typing import Any
 
 import urwid
 
-from py_spot_analyzer.export import Play, Wrapped, load_plays, minutes_per_year, wrapped, years
-from py_spot_analyzer.spotify import TIME_RANGES, Genres, SpotifyClient, Track
+from py_spot_analyzer.export import Play, Tops, Wrapped, load_plays, minutes_per_year, tops, wrapped, years
+from py_spot_analyzer.spotify import TIME_RANGES, TOP_LIMIT, Genres, SpotifyClient, Track
 
 PALETTE: list[tuple[str, str, str]] = [
     ("header", "white,bold", "dark blue"),
@@ -81,56 +82,92 @@ def track_text(track: Track) -> str:
     return f"{track.name} — {track.artists}"
 
 
-class TopTab(Tab):
-    """Top items for a period; `s`/`m`/`l` switch between 4 weeks, 6 months and 1 year."""
+ALL_TIME: str = "a"  # the period key for "All time", read from the data export
 
-    def __init__(self, client: SpotifyClient):
+
+class TopTab(Tab):
+    """Top items for a period: `s`/`m`/`l` = 4 weeks / 6 months / 1 year from the Web API.
+
+    A tab with a `history` also has `a` = All time, ranked by time played in the data export.
+    """
+
+    def __init__(self, client: SpotifyClient, history: "ExportHistory | None" = None):
         self.client = client
+        self.history = history
         self.period = "m"
+
+    def periods(self) -> dict[str, str]:
+        labels = {key: label for key, (_, label) in TIME_RANGES.items()}
+        if self.history is not None:
+            labels[ALL_TIME] = "All time"
+        return labels
 
     def time_range(self) -> str:
         return TIME_RANGES[self.period][0]
 
     def keypress(self, key: str) -> bool:
-        if key in TIME_RANGES and key != self.period:
+        if key in self.periods() and key != self.period:
             self.period = key
             return True
         return False
 
+    def load(self) -> Any:
+        if self.period == ALL_TIME:
+            return tops(self.history.plays(), TOP_LIMIT)
+        return self.load_api()
+
+    def load_api(self) -> Any:
+        raise NotImplementedError
+
     def names(self, data: Any) -> list[str]:
+        raise NotImplementedError
+
+    def all_time_items(self, data: Tops) -> list[tuple[str, int]]:
         raise NotImplementedError
 
     def rows(self, data: Any) -> list[urwid.Widget]:
         """The lines under the period bar; empty when there is no data."""
-        return numbered_rows(self.names(data))
+        if self.period != ALL_TIME:
+            return numbered_rows(self.names(data))
+        items = self.all_time_items(data)
+        if not items:
+            return []
+        note = f"From your data export, by time played, until {data.last_play:%d.%m.%Y}."
+        return [urwid.Text(note), urwid.Divider(), *ranked_rows(items)]
 
     def view(self, data: Any) -> urwid.Widget:
         periods: list = []
-        for key, (_, label) in TIME_RANGES.items():
+        for key, label in self.periods().items():
             periods += [("tab_active" if key == self.period else "body", f" {label} "), " "]
         rows = self.rows(data) or [urwid.Text("No data for this period.")]
-        header = urwid.Text([*periods, "  s/m/l: period"])
+        header = urwid.Text([*periods, f"  {'/'.join(self.periods())}: period"])
         return urwid.ListBox(urwid.SimpleListWalker([header, urwid.Divider(), *rows]))
 
 
 class TopArtistsTab(TopTab):
     title = "Top artists"
 
-    def load(self) -> list[str]:
+    def load_api(self) -> list[str]:
         return self.client.top_artists(self.time_range())
 
     def names(self, data: list[str]) -> list[str]:
         return data
 
+    def all_time_items(self, data: Tops) -> list[tuple[str, int]]:
+        return data.top_artists
+
 
 class TopTracksTab(TopTab):
     title = "Top tracks"
 
-    def load(self) -> list[Track]:
+    def load_api(self) -> list[Track]:
         return self.client.top_tracks(self.time_range())
 
     def names(self, data: list[Track]) -> list[str]:
         return [track_text(track) for track in data]
+
+    def all_time_items(self, data: Tops) -> list[tuple[str, int]]:
+        return [(f"{track} — {artist}", minutes) for track, artist, minutes in data.top_tracks]
 
 
 class GenresTab(TopTab):
@@ -138,7 +175,7 @@ class GenresTab(TopTab):
 
     title = "Genres"
 
-    def load(self) -> Genres:
+    def load_api(self) -> Genres:
         return self.client.top_genres(self.time_range())
 
     def rows(self, data: Genres) -> list[urwid.Widget]:
@@ -175,11 +212,23 @@ class ExportHistory:
     def __init__(self, loader=load_plays):
         self.loader = loader
         self._plays: list[Play] | None = None
+        self._lock = threading.Lock()
+
+    def preload(self) -> None:
+        """Start reading the export in the background, so the export tabs open at once."""
+        threading.Thread(target=self._try_load, daemon=True).start()
+
+    def _try_load(self) -> None:
+        try:
+            self.plays()
+        except Exception:  # noqa: BLE001 - the tab that asks for the plays shows the error
+            pass
 
     def plays(self) -> list[Play]:
-        if self._plays is None:
-            self._plays = self.loader()
-        return self._plays
+        with self._lock:  # a tab that opens during the preload waits for it
+            if self._plays is None:
+                self._plays = self.loader()
+            return self._plays
 
 
 class ListeningTimeTab(Tab):
@@ -339,8 +388,8 @@ def build_app(client: SpotifyClient, history: ExportHistory | None = None) -> Ap
     return App(
         [
             OverviewTab(client),
-            TopArtistsTab(client),
-            TopTracksTab(client),
+            TopArtistsTab(client, history),
+            TopTracksTab(client, history),
             GenresTab(client),
             ListeningTimeTab(history),
             WrappedTab(history),

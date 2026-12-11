@@ -6,6 +6,7 @@ readme = "README.md"
 authors = [{ name = "Vlad Tsvigun" }]
 requires-python = ">=3.12"
 dependencies = [
+    "msgspec>=0.23.0",
     "python-dotenv>=1.2.4",
     "spotipy>=2.26.0",
     "urwid>=5.2.1",
