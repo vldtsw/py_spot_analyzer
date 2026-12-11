@@ -1,0 +1,370 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1022" height="610" viewBox="0 0 1022 610">
+<rect width="100%" height="100%" rx="10" fill="#1d1f27"/>
+<g font-family="'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="15">
+<rect x="322.0" y="67" width="90.0" height="17" fill="#35b779"/>
+<rect x="412.0" y="67" width="9.0" height="17" fill="#35b779"/>
+<rect x="421.0" y="67" width="9.0" height="17" fill="#35b779"/>
+<rect x="34.0" y="237" width="180.0" height="17" fill="#35b779"/>
+<text x="25.0" y="29" fill="#35b779" font-weight="bold" textLength="162.0" lengthAdjust="spacingAndGlyphs">♫ Spotify Analyzer</text>
+<text x="502.0" y="29" fill="#8a8a8a" textLength="117.0" lengthAdjust="spacingAndGlyphs">Demo listener</text>
+<text x="637.0" y="29" fill="#8a8a8a" textLength="9.0" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="664.0" y="29" fill="#8a8a8a" textLength="252.0" lengthAdjust="spacingAndGlyphs">export 14.03.2022–30.11.2025</text>
+<text x="934.0" y="29" fill="#8a8a8a" textLength="9.0" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="961.0" y="29" fill="#8a8a8a" textLength="36.0" lengthAdjust="spacingAndGlyphs">2025</text>
+<text x="16.0" y="63" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="43.0" y="63" fill="#35b779" font-weight="bold" textLength="36.0" lengthAdjust="spacingAndGlyphs">Menu</text>
+<text x="97.0" y="63" fill="#5f6f8f" textLength="126.0" lengthAdjust="spacingAndGlyphs">──────────────</text>
+<text x="223.0" y="63" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╮</text>
+<text x="241.0" y="63" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="268.0" y="63" fill="#35b779" font-weight="bold" textLength="63.0" lengthAdjust="spacingAndGlyphs">Wrapped</text>
+<text x="349.0" y="63" fill="#5f6f8f" textLength="648.0" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────</text>
+<text x="997.0" y="63" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╮</text>
+<text x="16.0" y="80" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="52.0" y="80" fill="#d7dae0" textLength="72.0" lengthAdjust="spacingAndGlyphs">Overview</text>
+<text x="223.0" y="80" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="80" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="80" fill="#8a8a8a" textLength="54.0" lengthAdjust="spacingAndGlyphs">Period</text>
+<text x="322.0" y="80" fill="#000000" font-weight="bold" textLength="36.0" lengthAdjust="spacingAndGlyphs">2025</text>
+<text x="421.0" y="80" fill="#000000" font-weight="bold" textLength="9.0" lengthAdjust="spacingAndGlyphs">v</text>
+<text x="457.0" y="80" fill="#8a8a8a" textLength="108.0" lengthAdjust="spacingAndGlyphs">← → or click</text>
+<text x="979.0" y="80" fill="#35b779" textLength="9.0" lengthAdjust="spacingAndGlyphs">┃</text>
+<text x="997.0" y="80" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="97" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="97" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="97" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="97" fill="#35b779" textLength="9.0" lengthAdjust="spacingAndGlyphs">┃</text>
+<text x="997.0" y="97" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="52.0" y="114" fill="#d7dae0" textLength="99.0" lengthAdjust="spacingAndGlyphs">Top artists</text>
+<text x="223.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="268.0" y="114" fill="#5f6f8f" textLength="99.0" lengthAdjust="spacingAndGlyphs">───────────</text>
+<text x="367.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╮</text>
+<text x="385.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="394.0" y="114" fill="#5f6f8f" textLength="99.0" lengthAdjust="spacingAndGlyphs">───────────</text>
+<text x="493.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╮</text>
+<text x="511.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="520.0" y="114" fill="#5f6f8f" textLength="99.0" lengthAdjust="spacingAndGlyphs">───────────</text>
+<text x="619.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╮</text>
+<text x="637.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="646.0" y="114" fill="#5f6f8f" textLength="99.0" lengthAdjust="spacingAndGlyphs">───────────</text>
+<text x="745.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╮</text>
+<text x="763.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="772.0" y="114" fill="#5f6f8f" textLength="99.0" lengthAdjust="spacingAndGlyphs">───────────</text>
+<text x="871.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╮</text>
+<text x="979.0" y="114" fill="#35b779" textLength="9.0" lengthAdjust="spacingAndGlyphs">┃</text>
+<text x="997.0" y="114" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="295.0" y="131" fill="#fde725" font-weight="bold" textLength="54.0" lengthAdjust="spacingAndGlyphs">34,136</text>
+<text x="367.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="385.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="421.0" y="131" fill="#fde725" font-weight="bold" textLength="54.0" lengthAdjust="spacingAndGlyphs">12,364</text>
+<text x="493.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="511.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="556.0" y="131" fill="#fde725" font-weight="bold" textLength="27.0" lengthAdjust="spacingAndGlyphs">27%</text>
+<text x="619.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="637.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="682.0" y="131" fill="#fde725" font-weight="bold" textLength="27.0" lengthAdjust="spacingAndGlyphs">60%</text>
+<text x="745.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="763.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="817.0" y="131" fill="#fde725" font-weight="bold" textLength="18.0" lengthAdjust="spacingAndGlyphs">5%</text>
+<text x="871.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="131" fill="#35b779" textLength="9.0" lengthAdjust="spacingAndGlyphs">┃</text>
+<text x="997.0" y="131" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="52.0" y="148" fill="#d7dae0" textLength="90.0" lengthAdjust="spacingAndGlyphs">Top tracks</text>
+<text x="223.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="148" fill="#8a8a8a" textLength="63.0" lengthAdjust="spacingAndGlyphs">Minutes</text>
+<text x="367.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="385.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="421.0" y="148" fill="#8a8a8a" textLength="45.0" lengthAdjust="spacingAndGlyphs">Plays</text>
+<text x="493.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="511.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="538.0" y="148" fill="#8a8a8a" textLength="63.0" lengthAdjust="spacingAndGlyphs">Skipped</text>
+<text x="619.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="637.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="664.0" y="148" fill="#8a8a8a" textLength="63.0" lengthAdjust="spacingAndGlyphs">Shuffle</text>
+<text x="745.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="763.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="790.0" y="148" fill="#8a8a8a" textLength="63.0" lengthAdjust="spacingAndGlyphs">Offline</text>
+<text x="871.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="148" fill="#35b779" textLength="9.0" lengthAdjust="spacingAndGlyphs">┃</text>
+<text x="997.0" y="148" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╰</text>
+<text x="268.0" y="165" fill="#5f6f8f" textLength="99.0" lengthAdjust="spacingAndGlyphs">───────────</text>
+<text x="367.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╯</text>
+<text x="385.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╰</text>
+<text x="394.0" y="165" fill="#5f6f8f" textLength="99.0" lengthAdjust="spacingAndGlyphs">───────────</text>
+<text x="493.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╯</text>
+<text x="511.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╰</text>
+<text x="520.0" y="165" fill="#5f6f8f" textLength="99.0" lengthAdjust="spacingAndGlyphs">───────────</text>
+<text x="619.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╯</text>
+<text x="637.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╰</text>
+<text x="646.0" y="165" fill="#5f6f8f" textLength="99.0" lengthAdjust="spacingAndGlyphs">───────────</text>
+<text x="745.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╯</text>
+<text x="763.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╰</text>
+<text x="772.0" y="165" fill="#5f6f8f" textLength="99.0" lengthAdjust="spacingAndGlyphs">───────────</text>
+<text x="871.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╯</text>
+<text x="979.0" y="165" fill="#35b779" textLength="9.0" lengthAdjust="spacingAndGlyphs">┃</text>
+<text x="997.0" y="165" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="182" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="52.0" y="182" fill="#d7dae0" textLength="54.0" lengthAdjust="spacingAndGlyphs">Genres</text>
+<text x="223.0" y="182" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="182" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="182" fill="#8a8a8a" textLength="594.0" lengthAdjust="spacingAndGlyphs">Skipped: plays under 30 s. Shuffle, offline: share of the minutes.</text>
+<text x="979.0" y="182" fill="#35b779" textLength="9.0" lengthAdjust="spacingAndGlyphs">┃</text>
+<text x="997.0" y="182" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="199" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="199" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="199" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="199" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="286.0" y="199" fill="#35b779" font-weight="bold" textLength="99.0" lengthAdjust="spacingAndGlyphs">Top artists</text>
+<text x="403.0" y="199" fill="#5f6f8f" textLength="567.0" lengthAdjust="spacingAndGlyphs">───────────────────────────────────────────────────────────────</text>
+<text x="970.0" y="199" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╮</text>
+<text x="979.0" y="199" fill="#35b779" textLength="9.0" lengthAdjust="spacingAndGlyphs">┃</text>
+<text x="997.0" y="199" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="216" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="52.0" y="216" fill="#d7dae0" textLength="126.0" lengthAdjust="spacingAndGlyphs">Listening time</text>
+<text x="223.0" y="216" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="216" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="216" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="216" fill="#fde725" font-weight="bold" textLength="18.0" lengthAdjust="spacingAndGlyphs">1.</text>
+<text x="322.0" y="216" fill="#d7dae0" textLength="117.0" lengthAdjust="spacingAndGlyphs">Nimbus Garden</text>
+<text x="610.0" y="216" fill="#fde725" textLength="216.0" lengthAdjust="spacingAndGlyphs">████████████████████████</text>
+<text x="871.0" y="216" fill="#d7dae0" textLength="81.0" lengthAdjust="spacingAndGlyphs">2,804 min</text>
+<text x="970.0" y="216" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="216" fill="#35b779" textLength="9.0" lengthAdjust="spacingAndGlyphs">┃</text>
+<text x="997.0" y="216" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="233" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="233" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="233" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="233" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="233" fill="#fde725" font-weight="bold" textLength="18.0" lengthAdjust="spacingAndGlyphs">2.</text>
+<text x="322.0" y="233" fill="#d7dae0" textLength="108.0" lengthAdjust="spacingAndGlyphs">Pewter Radio</text>
+<text x="610.0" y="233" fill="#1fa187" textLength="126.0" lengthAdjust="spacingAndGlyphs">█████████████▊</text>
+<text x="871.0" y="233" fill="#d7dae0" textLength="81.0" lengthAdjust="spacingAndGlyphs">1,602 min</text>
+<text x="970.0" y="233" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="233" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="233" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="250" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="52.0" y="250" fill="#000000" font-weight="bold" textLength="63.0" lengthAdjust="spacingAndGlyphs">Wrapped</text>
+<text x="223.0" y="250" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="250" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="250" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="250" fill="#fde725" font-weight="bold" textLength="18.0" lengthAdjust="spacingAndGlyphs">3.</text>
+<text x="322.0" y="250" fill="#d7dae0" textLength="81.0" lengthAdjust="spacingAndGlyphs">Neon Lynx</text>
+<text x="610.0" y="250" fill="#1fa187" textLength="117.0" lengthAdjust="spacingAndGlyphs">████████████▏</text>
+<text x="871.0" y="250" fill="#d7dae0" textLength="81.0" lengthAdjust="spacingAndGlyphs">1,413 min</text>
+<text x="970.0" y="250" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="250" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="250" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="267" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="267" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="267" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="267" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="267" fill="#8a8a8a" textLength="18.0" lengthAdjust="spacingAndGlyphs">4.</text>
+<text x="322.0" y="267" fill="#d7dae0" textLength="126.0" lengthAdjust="spacingAndGlyphs">Gossamer Bloom</text>
+<text x="610.0" y="267" fill="#1fa187" textLength="108.0" lengthAdjust="spacingAndGlyphs">███████████▊</text>
+<text x="871.0" y="267" fill="#d7dae0" textLength="81.0" lengthAdjust="spacingAndGlyphs">1,371 min</text>
+<text x="970.0" y="267" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="267" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="267" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="284" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="284" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="284" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="284" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="284" fill="#8a8a8a" textLength="18.0" lengthAdjust="spacingAndGlyphs">5.</text>
+<text x="322.0" y="284" fill="#d7dae0" textLength="99.0" lengthAdjust="spacingAndGlyphs">Coral Kites</text>
+<text x="610.0" y="284" fill="#1fa187" textLength="108.0" lengthAdjust="spacingAndGlyphs">███████████▎</text>
+<text x="871.0" y="284" fill="#d7dae0" textLength="81.0" lengthAdjust="spacingAndGlyphs">1,318 min</text>
+<text x="970.0" y="284" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="284" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="284" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="301" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="301" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="301" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="301" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="301" fill="#8a8a8a" textLength="18.0" lengthAdjust="spacingAndGlyphs">6.</text>
+<text x="322.0" y="301" fill="#d7dae0" textLength="153.0" lengthAdjust="spacingAndGlyphs">Meadow Satellites</text>
+<text x="610.0" y="301" fill="#277f8e" textLength="81.0" lengthAdjust="spacingAndGlyphs">████████▎</text>
+<text x="889.0" y="301" fill="#d7dae0" textLength="63.0" lengthAdjust="spacingAndGlyphs">959 min</text>
+<text x="970.0" y="301" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="301" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="301" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="318" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="318" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="318" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="318" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="318" fill="#8a8a8a" textLength="18.0" lengthAdjust="spacingAndGlyphs">7.</text>
+<text x="322.0" y="318" fill="#d7dae0" textLength="108.0" lengthAdjust="spacingAndGlyphs">Indigo Choir</text>
+<text x="610.0" y="318" fill="#277f8e" textLength="72.0" lengthAdjust="spacingAndGlyphs">███████▉</text>
+<text x="889.0" y="318" fill="#d7dae0" textLength="63.0" lengthAdjust="spacingAndGlyphs">919 min</text>
+<text x="970.0" y="318" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="318" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="318" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="335" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="335" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="335" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="335" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="335" fill="#8a8a8a" textLength="18.0" lengthAdjust="spacingAndGlyphs">8.</text>
+<text x="322.0" y="335" fill="#d7dae0" textLength="90.0" lengthAdjust="spacingAndGlyphs">Moss Ferns</text>
+<text x="610.0" y="335" fill="#277f8e" textLength="72.0" lengthAdjust="spacingAndGlyphs">███████▋</text>
+<text x="889.0" y="335" fill="#d7dae0" textLength="63.0" lengthAdjust="spacingAndGlyphs">893 min</text>
+<text x="970.0" y="335" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="335" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="335" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="352" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="352" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="352" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="352" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="352" fill="#8a8a8a" textLength="18.0" lengthAdjust="spacingAndGlyphs">9.</text>
+<text x="322.0" y="352" fill="#d7dae0" textLength="117.0" lengthAdjust="spacingAndGlyphs">Lantern Bloom</text>
+<text x="610.0" y="352" fill="#365c8d" textLength="63.0" lengthAdjust="spacingAndGlyphs">██████▊</text>
+<text x="889.0" y="352" fill="#d7dae0" textLength="63.0" lengthAdjust="spacingAndGlyphs">784 min</text>
+<text x="970.0" y="352" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="352" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="352" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="369" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="369" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="369" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="369" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="277.0" y="369" fill="#8a8a8a" textLength="27.0" lengthAdjust="spacingAndGlyphs">10.</text>
+<text x="322.0" y="369" fill="#d7dae0" textLength="153.0" lengthAdjust="spacingAndGlyphs">Marble Satellites</text>
+<text x="610.0" y="369" fill="#365c8d" textLength="63.0" lengthAdjust="spacingAndGlyphs">██████▍</text>
+<text x="889.0" y="369" fill="#d7dae0" textLength="63.0" lengthAdjust="spacingAndGlyphs">738 min</text>
+<text x="970.0" y="369" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="369" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="369" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="386" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="386" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="386" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="386" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╰</text>
+<text x="268.0" y="386" fill="#5f6f8f" textLength="702.0" lengthAdjust="spacingAndGlyphs">──────────────────────────────────────────────────────────────────────────────</text>
+<text x="970.0" y="386" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╯</text>
+<text x="979.0" y="386" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="386" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="403" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="403" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="403" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="403" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╭</text>
+<text x="286.0" y="403" fill="#35b779" font-weight="bold" textLength="90.0" lengthAdjust="spacingAndGlyphs">Top tracks</text>
+<text x="394.0" y="403" fill="#5f6f8f" textLength="576.0" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────</text>
+<text x="970.0" y="403" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╮</text>
+<text x="979.0" y="403" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="403" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="420" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="420" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="420" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="420" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="420" fill="#fde725" font-weight="bold" textLength="18.0" lengthAdjust="spacingAndGlyphs">1.</text>
+<text x="322.0" y="420" fill="#d7dae0" textLength="270.0" lengthAdjust="spacingAndGlyphs">Crimson Rivers — Nimbus Garden</text>
+<text x="610.0" y="420" fill="#fde725" textLength="216.0" lengthAdjust="spacingAndGlyphs">████████████████████████</text>
+<text x="889.0" y="420" fill="#d7dae0" textLength="63.0" lengthAdjust="spacingAndGlyphs">562 min</text>
+<text x="970.0" y="420" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="420" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="420" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="437" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="437" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="437" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="437" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="437" fill="#fde725" font-weight="bold" textLength="18.0" lengthAdjust="spacingAndGlyphs">2.</text>
+<text x="322.0" y="437" fill="#d7dae0" textLength="252.0" lengthAdjust="spacingAndGlyphs">Tidal Pilots — Nimbus Garden</text>
+<text x="610.0" y="437" fill="#fde725" textLength="216.0" lengthAdjust="spacingAndGlyphs">███████████████████████▌</text>
+<text x="889.0" y="437" fill="#d7dae0" textLength="63.0" lengthAdjust="spacingAndGlyphs">551 min</text>
+<text x="970.0" y="437" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="437" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="437" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="454" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="454" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="454" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="454" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="454" fill="#fde725" font-weight="bold" textLength="18.0" lengthAdjust="spacingAndGlyphs">3.</text>
+<text x="322.0" y="454" fill="#d7dae0" textLength="252.0" lengthAdjust="spacingAndGlyphs">Ember Wolves — Nimbus Garden</text>
+<text x="610.0" y="454" fill="#a0da39" textLength="180.0" lengthAdjust="spacingAndGlyphs">████████████████████</text>
+<text x="889.0" y="454" fill="#d7dae0" textLength="63.0" lengthAdjust="spacingAndGlyphs">468 min</text>
+<text x="970.0" y="454" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="454" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="454" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="471" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="471" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="471" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="471" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="471" fill="#8a8a8a" textLength="18.0" lengthAdjust="spacingAndGlyphs">4.</text>
+<text x="322.0" y="471" fill="#d7dae0" textLength="243.0" lengthAdjust="spacingAndGlyphs">Moss Echoes — Nimbus Garden</text>
+<text x="610.0" y="471" fill="#a0da39" textLength="180.0" lengthAdjust="spacingAndGlyphs">███████████████████▎</text>
+<text x="889.0" y="471" fill="#d7dae0" textLength="63.0" lengthAdjust="spacingAndGlyphs">451 min</text>
+<text x="970.0" y="471" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="471" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="471" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="488" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="488" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="488" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="488" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="488" fill="#8a8a8a" textLength="18.0" lengthAdjust="spacingAndGlyphs">5.</text>
+<text x="322.0" y="488" fill="#d7dae0" textLength="270.0" lengthAdjust="spacingAndGlyphs">Cinder Mirrors — Nimbus Garden</text>
+<text x="610.0" y="488" fill="#a0da39" textLength="171.0" lengthAdjust="spacingAndGlyphs">██████████████████▏</text>
+<text x="889.0" y="488" fill="#d7dae0" textLength="63.0" lengthAdjust="spacingAndGlyphs">425 min</text>
+<text x="970.0" y="488" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="488" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="488" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="505" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="505" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="505" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="505" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="505" fill="#8a8a8a" textLength="18.0" lengthAdjust="spacingAndGlyphs">6.</text>
+<text x="322.0" y="505" fill="#d7dae0" textLength="261.0" lengthAdjust="spacingAndGlyphs">Willow Swallows — Coral Kites</text>
+<text x="610.0" y="505" fill="#4ac16d" textLength="153.0" lengthAdjust="spacingAndGlyphs">████████████████▊</text>
+<text x="889.0" y="505" fill="#d7dae0" textLength="63.0" lengthAdjust="spacingAndGlyphs">392 min</text>
+<text x="970.0" y="505" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="505" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="505" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="522" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="522" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="522" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="522" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="522" fill="#8a8a8a" textLength="18.0" lengthAdjust="spacingAndGlyphs">7.</text>
+<text x="322.0" y="522" fill="#d7dae0" textLength="243.0" lengthAdjust="spacingAndGlyphs">Rust Garden — Nimbus Garden</text>
+<text x="610.0" y="522" fill="#4ac16d" textLength="135.0" lengthAdjust="spacingAndGlyphs">██████████████▊</text>
+<text x="889.0" y="522" fill="#d7dae0" textLength="63.0" lengthAdjust="spacingAndGlyphs">346 min</text>
+<text x="970.0" y="522" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="522" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="522" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="539" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="223.0" y="539" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="241.0" y="539" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="259.0" y="539" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="286.0" y="539" fill="#8a8a8a" textLength="18.0" lengthAdjust="spacingAndGlyphs">8.</text>
+<text x="322.0" y="539" fill="#d7dae0" textLength="243.0" lengthAdjust="spacingAndGlyphs">Crimson Ferns — Coral Kites</text>
+<text x="610.0" y="539" fill="#4ac16d" textLength="126.0" lengthAdjust="spacingAndGlyphs">█████████████▉</text>
+<text x="889.0" y="539" fill="#d7dae0" textLength="63.0" lengthAdjust="spacingAndGlyphs">325 min</text>
+<text x="970.0" y="539" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="979.0" y="539" fill="#3a3a3a" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="997.0" y="539" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="16.0" y="556" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╰</text>
+<text x="25.0" y="556" fill="#5f6f8f" textLength="198.0" lengthAdjust="spacingAndGlyphs">──────────────────────</text>
+<text x="223.0" y="556" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╯</text>
+<text x="241.0" y="556" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╰</text>
+<text x="250.0" y="556" fill="#5f6f8f" textLength="747.0" lengthAdjust="spacingAndGlyphs">───────────────────────────────────────────────────────────────────────────────────</text>
+<text x="997.0" y="556" fill="#5f6f8f" textLength="9.0" lengthAdjust="spacingAndGlyphs">╯</text>
+<text x="25.0" y="590" fill="#35b779" font-weight="bold" textLength="18.0" lengthAdjust="spacingAndGlyphs">↑↓</text>
+<text x="52.0" y="590" fill="#8a8a8a" textLength="54.0" lengthAdjust="spacingAndGlyphs">switch</text>
+<text x="133.0" y="590" fill="#35b779" font-weight="bold" textLength="18.0" lengthAdjust="spacingAndGlyphs">←→</text>
+<text x="160.0" y="590" fill="#8a8a8a" textLength="54.0" lengthAdjust="spacingAndGlyphs">period</text>
+<text x="241.0" y="590" fill="#35b779" font-weight="bold" textLength="81.0" lengthAdjust="spacingAndGlyphs">PgUp PgDn</text>
+<text x="331.0" y="590" fill="#8a8a8a" textLength="54.0" lengthAdjust="spacingAndGlyphs">scroll</text>
+<text x="412.0" y="590" fill="#35b779" font-weight="bold" textLength="9.0" lengthAdjust="spacingAndGlyphs">?</text>
+<text x="430.0" y="590" fill="#8a8a8a" textLength="36.0" lengthAdjust="spacingAndGlyphs">help</text>
+<text x="493.0" y="590" fill="#35b779" font-weight="bold" textLength="9.0" lengthAdjust="spacingAndGlyphs">q</text>
+<text x="511.0" y="590" fill="#8a8a8a" textLength="36.0" lengthAdjust="spacingAndGlyphs">quit</text>
+<text x="754.0" y="590" fill="#35b779" textLength="243.0" lengthAdjust="spacingAndGlyphs">Export loaded: 51,280 plays</text>
+</g>
+</svg>

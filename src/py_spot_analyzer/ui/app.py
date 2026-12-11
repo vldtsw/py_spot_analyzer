@@ -337,6 +337,11 @@ class App:
             screen.set_terminal_properties(colors=colors)
         # pop_ups=True: urwid's DropDown opens its list as a pop-up.
         self.loop = urwid.MainLoop(self.frame, palette=PALETTE, screen=screen, handle_mouse=True, pop_ups=True)
+        # Start the loads from inside the running loop: a worker that finishes before the loop runs
+        # cannot hand its result over (call_from_thread raises), and its tab would never show.
+        self.loop.set_alarm_in(0, lambda *_: self._start())
+        self.loop.run()
+
+    def _start(self) -> None:
         self.show(0)
         self._prefetch()
-        self.loop.run()
