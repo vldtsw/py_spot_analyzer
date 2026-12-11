@@ -5,8 +5,8 @@ from typing import Any
 
 import urwid
 
-from py_spot_analyzer.ui.charts import bar_text
-from py_spot_analyzer.ui.theme import gradient_attr
+from py_spot_analyzer.ui.charts import bar_text, bins, spark_text
+from py_spot_analyzer.ui.theme import GRADIENT, gradient_attr
 
 ROUNDED: dict[str, str] = {
     "tlcorner": "╭", "trcorner": "╮", "blcorner": "╰", "brcorner": "╯",
@@ -161,30 +161,6 @@ def chip_bar(choices: Sequence[tuple[str, str]], active: str, on_pick: Callable[
     return urwid.Columns(chips, dividechars=1)
 
 
-class MenuItem(urwid.WidgetWrap):
-    """A selectable line in a popup menu: Enter or a click picks it."""
-
-    def __init__(self, label: str, on_pick: Callable[[], None], active: bool = False):
-        self.on_pick = on_pick
-        text = urwid.Text(("chip_active" if active else "chip", f"  {label}  "))
-        super().__init__(urwid.AttrMap(text, None, focus_map="chip_focus"))
-
-    def selectable(self) -> bool:
-        return True
-
-    def keypress(self, size, key):
-        if key in ("enter", " "):
-            self.on_pick()
-            return None
-        return key
-
-    def mouse_event(self, size, event, button, col, row, focus) -> bool:
-        if event == "mouse press" and button == 1:
-            self.on_pick()
-            return True
-        return False
-
-
 class Sidebar(urwid.WidgetWrap):
     """The tab menu on the left; a click opens a tab."""
 
@@ -199,9 +175,91 @@ class Sidebar(urwid.WidgetWrap):
         rows: list[urwid.Widget] = []
         for i, title in enumerate(self.titles):
             if i == active:
-                markup: list = [("side_active", f"▍ {i + 1}  {title}".ljust(40))]
+                markup: list = [("side_active", f"  {title}".ljust(40))]
             else:
-                markup = [("side_num", f"  {i + 1}  "), ("side", title)]
+                markup = [("side", f"  {title}")]
             rows.append(Clickable(markup, lambda i=i: self.on_select(i)))
             rows.append(urwid.Divider())
         self.pile.contents = [(row, self.pile.options()) for row in rows]
+
+
+def column_chart(items: Sequence[tuple[str, int]], height: int = 8) -> urwid.Widget:
+    """Vertical columns (urwid BarGraph) with smooth tops, a gradient colour per column and labels below."""
+    levels = len(GRADIENT)
+    most = max((value for _, value in items), default=0) or 1
+    graph = urwid.BarGraph(
+        ["body", *[f"gb{i}" for i in range(levels)]],
+        satt={(i + 1, 0): f"g{i}" for i in range(levels)},
+    )
+    # A bar is drawn in the colour of its last segment, so a bar at level L gets L + 1 equal segments.
+    graph.set_data([[value] * (int(gradient_attr(value / most)[1:]) + 1) for _, value in items], most)
+    labels = urwid.Columns([urwid.Text(("dim", label), align="center", wrap="clip") for label, _ in items])
+    values = urwid.Columns(
+        [urwid.Text(("dim", compact(value)), align="center", wrap="clip") for _, value in items]
+    )
+    return urwid.Pile([urwid.BoxAdapter(graph, height), labels, values])
+
+
+def compact(value: int) -> str:
+    """1234 -> 1.2k, 56789 -> 57k."""
+    if value >= 10_000:
+        return f"{value / 1000:.0f}k"
+    if value >= 1000:
+        return f"{value / 1000:.1f}k"
+    return str(value)
+
+
+class Sparkline(urwid.Widget):
+    """One line of small columns; the values are averaged to fit the width it gets."""
+
+    _sizing = frozenset([urwid.Sizing.FLOW])
+
+    def __init__(self, values: Sequence[int]):
+        super().__init__()
+        self.values = list(values)
+
+    def rows(self, size, focus=False) -> int:
+        return 1
+
+    def render(self, size, focus=False):
+        (cols,) = size
+        groups = bins(self.values, cols)
+        most = max(groups, default=0) or 1
+        markup = [(gradient_attr(value / most), char) for value, char in zip(groups, spark_text(groups), strict=True)]
+        return urwid.Text(markup or "", wrap="clip").render((cols,), focus)
+
+
+WEEKDAYS: tuple[str, ...] = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+
+def heatmap(grid: Sequence[Sequence[int]]) -> urwid.Widget:
+    """Weekday rows x hour columns; each cell is shaded by its share of the busiest cell."""
+    most = max((value for row in grid for value in row), default=0) or 1
+    axis = "    " + "".join(f"{hour:<6}" for hour in range(0, 24, 3))
+    rows: list[urwid.Widget] = [urwid.Text(("dim", axis), wrap="clip")]
+    for day, row in zip(WEEKDAYS, grid, strict=True):
+        cells: list = [("dim", f"{day} ")]
+        for value in row:
+            cells.append((gradient_attr(value / most), "██") if value else ("heat_empty", "··"))
+        rows.append(urwid.Text(cells, wrap="clip"))
+    legend: list = [("dim", "    less ")]
+    legend += [(f"g{i}", "██") for i in range(len(GRADIENT))]
+    legend.append(("dim", " more"))
+    rows.append(urwid.Text(legend, wrap="clip"))
+    return urwid.Pile(rows)
+
+
+def drop_down(choices: Sequence[tuple[str, str]], active: str, on_pick: Callable[[str], None]) -> urwid.Widget:
+    """urwid's DropDown with the period choices; a click opens the list (needs MainLoop pop_ups=True)."""
+    ids = [choice_id for choice_id, _ in choices]
+    widget = urwid.DropDown(
+        [label for _, label in choices],
+        selected=ids.index(active) if active in ids else 0,
+        attr_map="chip_active",
+        focus_map="chip_focus",
+        launcher_attr_map="chip_active",
+        launcher_focus_map="chip_active",
+        border=True,
+    )
+    urwid.connect_signal(widget, "postchange", lambda w, _previous: on_pick(ids[w.selected]))
+    return widget

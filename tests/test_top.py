@@ -17,30 +17,6 @@ def test_top_tracks_joins_all_artists(top_sp):
     ]
 
 
-def test_top_tabs_start_on_6_months_and_switch_with_s_m_l(top_sp):
-    app = build_app(SpotifyClient(sp=top_sp), ExportHistory(lambda: []))
-
-    app.show(1)
-    assert "1.  Artist One" in render(app) and "Artist Short" not in render(app)
-
-    app.handle_key("s")
-    assert "1.  Artist Short" in render(app)
-
-    app.handle_key("l")
-    assert "No data for this period." in render(app)
-
-    app.handle_key("left")  # one chip to the left: 6 months
-    assert "1.  Artist One" in render(app) and app.current == 1
-    app.handle_key("l")
-
-    app.show(2)  # each tab keeps its own period
-    assert "Song A — Artist One, Guest" in render(app)
-    assert [call[1]["time_range"] for call in top_sp.calls] == [
-        "medium_term", "short_term", "long_term", "medium_term"  # a period seen before is not asked again
-    ]
-
-
-
 def test_count_genres_counts_artists_per_genre_most_first():
     artists = [
         {"genres": ["techno", "ambient"]},
@@ -53,19 +29,6 @@ def test_count_genres_counts_artists_per_genre_most_first():
     )
 
 
-def test_genres_tab_shows_counts_and_artists_without_genre(top_sp):
-    app = build_app(SpotifyClient(sp=top_sp), ExportHistory(lambda: []))
-
-    app.show(3)
-    screen = render(app)
-    assert "From your top 3 artists; 1 of them have no genre." in screen
-    assert screen.index("techno") < screen.index("ambient")
-    assert "2 artists" in screen
-
-    app.handle_key("s")  # Artist Short has no genres
-    assert "No data for this period." in render(app)
-
-
 def fake_export():
     from pathlib import Path
     from zoneinfo import ZoneInfo
@@ -74,40 +37,6 @@ def fake_export():
 
     root = Path(__file__).parent / "fixtures" / "streaming_history"
     return ExportHistory(lambda: load_plays(root, tz=ZoneInfo("Europe/Kyiv")))
-
-
-def test_top_tabs_all_time_comes_from_the_export(top_sp):
-    app = build_app(SpotifyClient(sp=top_sp), fake_export())
-
-    app.show(1)
-    app.handle_key("a")
-    screen = render(app)
-    assert "All time" in screen and "until 01.01.2025" in screen
-    assert screen.index("Artist Two") < screen.index("Artist One") and "9 min" in screen
-
-    app.show(2)
-    app.handle_key("a")
-    assert "Song B — Artist Two" in render(app) and "6 min" in render(app)
-    assert all(call[1]["time_range"] != "a" for call in top_sp.calls)  # no API call for All time
-
-
-def test_genres_tab_has_no_all_time(top_sp):
-    app = build_app(SpotifyClient(sp=top_sp), fake_export())
-
-    app.show(3)
-    assert "All time" not in render(app)
-    app.handle_key("a")
-    assert len(top_sp.calls) == 1  # the key is ignored, nothing is loaded again
-
-
-def test_all_time_without_export_shows_the_error(top_sp, tmp_path):
-    from py_spot_analyzer.export import load_plays
-
-    app = build_app(SpotifyClient(sp=top_sp), ExportHistory(lambda: load_plays(tmp_path)))
-
-    app.show(1)
-    app.handle_key("a")
-    assert "No export loaded" in render(app)
 
 
 def test_too_small_window_asks_for_a_bigger_one(top_sp):
@@ -128,23 +57,6 @@ def test_click_on_sidebar_opens_the_tab(top_sp):
     assert app.current == 2
 
 
-def test_click_on_a_period_chip_and_the_period_picker(top_sp):
-    app = build_app(SpotifyClient(sp=top_sp), ExportHistory(lambda: []))
-    app.show(1)
-    screen = render(app).splitlines()
-    row = next(i for i, line in enumerate(screen) if "4 weeks" in line)
-
-    app.frame.mouse_event((120, 40), "mouse press", 1, screen[row].index("4 weeks"), row, True)
-    assert "1.  Artist Short" in render(app)
-
-    app.handle_key("p")  # popup list, focus on the current period
-    app.frame.keypress((120, 40), "down")
-    app.frame.keypress((120, 40), "enter")
-    assert not app.frame.popup_open
-    assert app.tabs[1].period == "m" and "1.  Artist One" in render(app)
-    assert [call[1]["time_range"] for call in top_sp.calls] == ["medium_term", "short_term"]
-
-
 def test_genres_and_top_artists_share_one_api_call_per_period(top_sp):
     client = SpotifyClient(sp=top_sp)
 
@@ -160,5 +72,100 @@ def test_warm_fills_every_period_without_changing_the_shown_one(top_sp):
     tab.warm()
     assert tab.period == "m" and set(tab.cache) == {"s", "m", "l", "a"}
     app.show(1)
-    app.handle_key("s")
+    app.handle_key("left")
     assert len(top_sp.calls) == 3  # s, m, l once each; showing them asks nothing more
+
+
+def test_top_tabs_start_on_6_months_and_left_right_move_the_period(top_sp):
+    app = build_app(SpotifyClient(sp=top_sp), ExportHistory(lambda: []))
+
+    app.show(1)
+    assert "1.  Artist One" in render(app) and "Artist Short" not in render(app)
+
+    app.handle_key("left")
+    assert "1.  Artist Short" in render(app)
+    app.handle_key("left")  # already the first period
+    assert app.tabs[1].period == "s"
+
+    app.handle_key("right")
+    app.handle_key("right")
+    assert app.tabs[1].period == "l" and "No data for this period." in render(app)
+
+    app.handle_key("left")
+    assert "1.  Artist One" in render(app) and app.current == 1
+
+    app.show(2)  # each Top tab keeps its own period
+    assert "Song A — Artist One, Guest" in render(app)
+    assert [call[1]["time_range"] for call in top_sp.calls] == [
+        "medium_term", "short_term", "long_term", "medium_term"  # a period seen before is not asked again
+    ]
+
+
+def test_genres_tab_shows_counts_and_artists_without_genre(top_sp):
+    app = build_app(SpotifyClient(sp=top_sp), ExportHistory(lambda: []))
+
+    app.show(3)
+    screen = render(app)
+    assert "From your top 3 artists; 1 of them have no genre." in screen
+    assert screen.index("techno") < screen.index("ambient")
+    assert "2 artists" in screen
+
+    app.handle_key("left")  # 4 weeks: Artist Short has no genres
+    assert "No data for this period." in render(app)
+
+
+def test_top_tabs_all_time_comes_from_the_export(top_sp):
+    app = build_app(SpotifyClient(sp=top_sp), fake_export())
+
+    app.show(1)
+    app.handle_key("right")
+    app.handle_key("right")
+    screen = render(app)
+    assert app.tabs[1].period == "a" and "until 01.01.2025" in screen
+    assert screen.index("Artist Two") < screen.index("Artist One") and "9 min" in screen
+
+    app.show(2)
+    app.handle_key("right")
+    app.handle_key("right")
+    assert "Song B — Artist Two" in render(app) and "6 min" in render(app)
+    assert all(call[1]["time_range"] != "a" for call in top_sp.calls)  # no API call for All time
+
+
+def test_genres_tab_has_no_all_time(top_sp):
+    app = build_app(SpotifyClient(sp=top_sp), fake_export())
+
+    app.show(3)
+    assert "All time" not in render(app)
+    app.handle_key("right")
+    app.handle_key("right")  # stops at 1 year
+    assert app.tabs[3].period == "l"
+
+
+def test_all_time_without_export_shows_the_error(top_sp, tmp_path):
+    from py_spot_analyzer.export import load_plays
+
+    app = build_app(SpotifyClient(sp=top_sp), ExportHistory(lambda: load_plays(tmp_path)))
+
+    app.show(1)
+    app.handle_key("right")
+    app.handle_key("right")
+    assert "No export loaded" in render(app)
+
+
+def test_click_on_a_period_chip(top_sp):
+    app = build_app(SpotifyClient(sp=top_sp), ExportHistory(lambda: []))
+    app.show(1)
+    screen = render(app).splitlines()
+    row = next(i for i, line in enumerate(screen) if "4 weeks" in line)
+
+    app.frame.mouse_event((120, 40), "mouse press", 1, screen[row].index("4 weeks"), row, True)
+    assert "1.  Artist Short" in render(app)
+    assert [call[1]["time_range"] for call in top_sp.calls] == ["medium_term", "short_term"]
+
+
+def test_footer_shows_only_the_basic_keys(top_sp):
+    app = build_app(SpotifyClient(sp=top_sp), ExportHistory(lambda: []))
+    app.show(1)
+
+    footer = render(app).splitlines()[-1]
+    assert footer.split() == ["↑↓", "switch", "←→", "period", "PgUp", "PgDn", "scroll", "?", "help", "q", "quit"]

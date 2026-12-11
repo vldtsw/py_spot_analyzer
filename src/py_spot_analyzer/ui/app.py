@@ -9,27 +9,31 @@ import urwid
 from py_spot_analyzer.spotify import Overview
 from py_spot_analyzer.ui.tabs import ExportHistory, Tab
 from py_spot_analyzer.ui.theme import PALETTE, terminal_colors
-from py_spot_analyzer.ui.widgets import SPINNER, Card, MenuItem, Sidebar, message_view
+from py_spot_analyzer.ui.widgets import SPINNER, Card, Sidebar, message_view
 
 MIN_COLS: int = 100
 MIN_ROWS: int = 30
 SIDEBAR_WIDTH: int = 24
-SCROLL_KEYS: frozenset[str] = frozenset({"page up", "page down", "home", "end"})
+SCROLL_KEYS: frozenset[str] = frozenset({"page up", "page down"})
 SPINNER_SECONDS: float = 0.08
 SPINNER_DELAY: float = 0.15  # loads faster than this show no spinner
 
+# The only keys: the footer shows the same list.
+KEYS: list[tuple[str, str]] = [
+    ("↑↓", "switch"),
+    ("←→", "period"),
+    ("PgUp PgDn", "scroll"),
+    ("?", "help"),
+    ("q", "quit"),
+]
 HELP: list[tuple[str, str]] = [
-    ("1–6", "open a tab"),
-    ("↑ ↓ / Tab", "previous / next tab"),
+    ("↑ ↓", "previous / next tab"),
     ("← →", "previous / next period"),
     ("PgUp PgDn", "scroll (or the mouse wheel)"),
-    ("s m l a", "Top tabs: 4 weeks, 6 months, 1 year, all time"),
-    ("[ ]", "Wrapped: older / newer year"),
-    ("p", "pick a period from a list"),
-    ("r", "retry a tab that shows an error"),
     ("?", "this help"),
-    ("q", "quit (or close a popup)"),
-    ("mouse", "click the menu and the periods; the wheel scrolls"),
+    ("q", "quit, or close this help"),
+    ("r", "retry, when a tab shows an error"),
+    ("mouse", "click a menu item, a period or the period list"),
 ]
 
 
@@ -99,6 +103,7 @@ class App:
         self.load_started: dict[int, float] = {}
         self.views: dict[int, urwid.Widget] = {}
         self.warmed: set[int] = set()
+        self.loaded_period: dict[int, str] = {}  # the period each loaded tab shows
         self.spin = 0
         for tab in tabs:
             tab.pick_period = self.pick_period
@@ -127,6 +132,11 @@ class App:
         self.current = index
         self.sidebar.set_active(index)
         self.card.set_title(self.tabs[index].title)
+        if index in self.data and self.loaded_period.get(index) != self.tabs[index].period_id():
+            # The shared export period changed in another tab since this tab was loaded.
+            self.data.pop(index)
+            self.views.pop(index, None)
+            keep_view = True
         if index in self.data or index in self.errors:
             self._set_body(self._view(index))
         elif index in self.loading:  # being prefetched: wait for it
@@ -185,6 +195,7 @@ class App:
 
     def _finish(self, index: int, ok: bool, result: Any) -> None:
         self.views.pop(index, None)
+        self.loaded_period[index] = self.tabs[index].period_id()
         if ok:
             self.data[index] = result
             self.errors.pop(index, None)
@@ -259,13 +270,7 @@ class App:
             parts.append(tab.status())
         self.status.set_text(("status", "  ·  ".join(parts) + " "))
 
-        hints = [(f"1–{len(self.tabs)}", "tab"), ("↑↓", "switch")]
-        if tab.period_choices():
-            hints.append(("←→", "period"))
-        hints += [("PgUp PgDn", "scroll"), *tab.hints()]
-        if self.current in self.errors:
-            hints.append(("r", "retry"))
-        hints += [("?", "help"), ("q", "quit")]
+        hints = KEYS
         markup: list = []
         for key, action in hints:
             markup += [("key", key), ("dim", f" {action}   ")]
@@ -278,26 +283,6 @@ class App:
         ]
         self.frame.show_popup(Card(urwid.Filler(urwid.Pile(rows), valign="top"), "Keys"), 74, len(rows) + 2)
 
-    def open_period_picker(self) -> None:
-        tab = self.tabs[self.current]
-        choices = tab.period_choices()
-        if not choices:
-            return
-
-        def pick(choice: str) -> None:
-            self.frame.close_popup()
-            self.pick_period(choice)
-
-        items = [
-            MenuItem(label, lambda c=choice_id: pick(c), active=choice_id == tab.period_id())
-            for choice_id, label in choices
-        ]
-        walker = urwid.SimpleFocusListWalker(items)
-        active = [choice_id for choice_id, _ in choices].index(tab.period_id()) if tab.period_id() else 0
-        walker.set_focus(active)
-        width = max(len(label) for _, label in choices) + 8
-        self.frame.show_popup(Card(urwid.ListBox(walker), "Period"), max(width, 20), len(items) + 2)
-
     # --- input -------------------------------------------------------------
 
     def handle_key(self, key: str | tuple) -> None:
@@ -305,21 +290,15 @@ class App:
             return  # mouse events arrive as tuples, e.g. ("mouse press", 4, 10, 5)
         if key in ("q", "Q"):
             raise urwid.ExitMainLoop()
-        if key.isdigit() and 1 <= int(key) <= len(self.tabs):
-            self.show(int(key) - 1)
-        elif key in ("tab", "down"):
+        if key == "down":
             self.show((self.current + 1) % len(self.tabs))
-        elif key in ("shift tab", "up"):
+        elif key == "up":
             self.show((self.current - 1) % len(self.tabs))
         elif key in ("left", "right"):
             self.step_period(-1 if key == "left" else 1)
         elif key == "?":
             self.open_help()
-        elif key == "p":
-            self.open_period_picker()
         elif key == "r" and self.current in self.errors:
-            self.reload(self.current)
-        elif self.tabs[self.current].keypress(key):
             self.reload(self.current)
 
     def run(self) -> None:
@@ -327,7 +306,8 @@ class App:
         colors = terminal_colors()
         if colors:
             screen.set_terminal_properties(colors=colors)
-        self.loop = urwid.MainLoop(self.frame, palette=PALETTE, screen=screen, handle_mouse=True)
+        # pop_ups=True: urwid's DropDown opens its list as a pop-up.
+        self.loop = urwid.MainLoop(self.frame, palette=PALETTE, screen=screen, handle_mouse=True, pop_ups=True)
         self.show(0)
         self._prefetch()
         self.loop.run()

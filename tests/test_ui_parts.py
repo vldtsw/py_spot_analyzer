@@ -1,6 +1,6 @@
 import pytest
 
-from py_spot_analyzer.ui.charts import bar_text
+from py_spot_analyzer.ui.charts import bar_text, bins, spark_text
 from py_spot_analyzer.ui.theme import GRADIENT, gradient_attr, terminal_colors
 
 
@@ -36,3 +36,14 @@ def test_gradient_attr_runs_from_first_to_last_colour():
 )
 def test_terminal_colors_reads_colorterm_only(env, expected):
     assert terminal_colors(env) == expected
+
+
+def test_bins_average_into_the_width():
+    assert bins([1, 2, 3, 4], 2) == [1.5, 3.5]
+    assert bins([5, 6], 10) == [5.0, 6.0]
+    assert bins([], 5) == []
+
+
+def test_spark_text_scales_to_the_largest_value():
+    assert spark_text([0, 4, 8]) == " ▄█"
+    assert spark_text([0.1, 8]) == "▁█"  # a small value stays visible

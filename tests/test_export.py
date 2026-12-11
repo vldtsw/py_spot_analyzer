@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -8,6 +8,7 @@ from py_spot_analyzer.export import (
     NoExportError,
     Wrapped,
     find_history_files,
+    listening,
     load_plays,
     minutes_per_year,
     parse_plays,
@@ -86,22 +87,26 @@ def render(app, size=(120, 40)) -> str:
     return "\n".join(line.decode() for line in app.frame.render(size).text)
 
 
-def test_wrapped_tab_starts_on_newest_year_and_moves_with_brackets():
+def test_export_tabs_share_one_period_that_starts_on_the_newest_year():
     app = build_app(None, ExportHistory(lambda: load_plays(EXPORT, tz=KYIV)))
 
-    app.show(5)
-    assert "2025" in render(app) and "Song B" in render(app)
+    app.show(5)  # Wrapped
+    assert app.tabs[5].period_id() == "2025" and "Song B" in render(app)
 
-    app.handle_key("[")
-    assert " 2024 " in render(app) and "Song A (Remastered)" in render(app)
+    app.handle_key("left")
+    assert app.tabs[5].period_id() == "2024" and "Song A (Remastered)" in render(app)
 
-    app.handle_key("[")
-    app.handle_key("[")  # already the oldest year
-    assert " 2023 " in render(app)
+    app.show(4)  # Listening time shows the same year
+    assert app.tabs[4].period_id() == "2024" and "Minutes per month" in render(app)
 
-    app.handle_key("]")
-    assert " 2024 " in render(app)
+    app.handle_key("left")
+    app.handle_key("left")  # 2023, then All time (one step past the oldest year)
+    assert app.tabs[4].period_id() == "all" and "Minutes per year" in render(app)
+    app.handle_key("left")  # already the first choice
+    assert app.tabs[4].period_id() == "all"
 
+    app.show(5)  # Wrapped follows: it loads All time when it is shown again
+    assert "All time" in render(app) and "14" in render(app)
 
 def test_export_tabs_show_missing_export(tmp_path):
     app = build_app(None, ExportHistory(lambda: load_plays(tmp_path)))
@@ -162,3 +167,30 @@ def test_root_takes_keys_while_a_popup_without_selectable_widgets_is_open(tmp_pa
 
 def test_wrapped_by_year_matches_wrapped_for_each_year(plays):
     assert wrapped_by_year(plays) == {year: wrapped(plays, year) for year in years(plays)}
+
+
+def test_listening_for_a_year_counts_months_days_and_weekday_hours(plays):
+    result = listening(plays, 2024)
+
+    assert result.total_minutes == 11
+    assert result.columns[:4] == [("Jan", 0), ("Feb", 0), ("Mar", 11), ("Apr", 0)]
+    assert result.first_day == date(2024, 1, 1)
+    assert result.daily[59:64] == [0, 3, 2, 4, 2]  # 29 Feb (leap year), then 1-4 March
+    assert len(result.daily) == 64  # until the last play, 4 March
+    assert result.active_days == 4
+    assert result.busiest_hour == 12
+    assert result.busiest_weekday == 6  # Sunday 3 March: 4 min
+
+
+def test_listening_all_time_has_a_column_per_year(plays):
+    result = listening(plays, None)
+
+    assert result.columns == [("2023", 1), ("2024", 11), ("2025", 2)]
+    assert result.first_day == date(2023, 6, 1)
+    assert sum(sum(day) for day in result.heatmap) == result.total_minutes == 14
+
+
+def test_listening_without_plays():
+    result = listening([], 2024)
+
+    assert result.total_minutes == 0 and result.daily == [] and result.busiest_hour is None

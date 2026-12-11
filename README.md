@@ -26,24 +26,21 @@ On the first run, a browser opens for the Spotify login. The login token is save
 
 ### Usage
 
-The window must be at least 100×30 characters. The menu is on the left; the current tab is on the right, with its periods as buttons at the top.
+The window must be at least 100×30 characters. The menu is on the left; the current tab is on the right, with its period at the top.
 
 | Key | Action |
 | --- | --- |
 | `↑` / `↓` | Previous / next tab |
-| `1`–`6` | Open a tab directly |
-| `Tab` / `Shift+Tab` | Next / previous tab (same as `↓` / `↑`) |
-| `←` / `→` | Previous / next period: the buttons at the top of Top artists, Top tracks, Genres and Wrapped |
-| `p` | Pick a period from a list (`↑` / `↓` and `Enter` in the list) |
-| `s` / `m` / `l` / `a` | Top artists and Top tracks: last 4 weeks / 6 months / 1 year / all time (`a` needs the data export; Genres has no all time). Starts on 6 months. |
-| `[` / `]` | Wrapped: older / newer year. Starts on the newest year. |
-| `PgUp` / `PgDn`, `Home` / `End` | Scroll a long list |
-| `r` | Retry a tab that shows an error |
-| `?` | Show all keys |
-| `Esc` / `q` | Close a popup |
-| `q` | Quit |
+| `←` / `→` | Previous / next period |
+| `PgUp` / `PgDn` | Scroll a long list (the mouse wheel works too) |
+| `?` | Show the keys |
+| `q` | Quit (or close the help) |
 
-Mouse: click a menu item or a period button; the wheel scrolls.
+When a tab shows an error, `r` tries again.
+
+Mouse: click a menu item or a period. In Listening time and Wrapped, click the period to open a list of all years.
+
+Periods: Top artists and Top tracks have 4 weeks, 6 months, 1 year (from Spotify) and All time (from your data export); they start on 6 months. Genres has the 3 Spotify periods. Listening time and Wrapped share one period, a year or All time; they start on the newest year, and `←` goes back in time.
 
 The app loads all tabs and all their periods in the background right after the start, so switching tabs and periods is instant after a few seconds. It reads the data export in the background too (about 2 seconds for 400,000 plays). Each tab keeps its scroll position until you quit.
 

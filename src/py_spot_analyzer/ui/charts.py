@@ -15,3 +15,28 @@ def bar_text(fraction: float, width: int) -> str:
         eighths = 1
     full, rest = divmod(eighths, 8)
     return FULL * full + (EIGHTHS[rest] if rest else "")
+
+
+SPARK: str = " ▁▂▃▄▅▆▇█"
+
+
+def bins(values: list[int], width: int) -> list[float]:
+    """Average `values` into at most `width` equal groups (one per character)."""
+    if not values or width <= 0:
+        return []
+    if len(values) <= width:
+        return [float(value) for value in values]
+    groups = []
+    for i in range(width):
+        start = i * len(values) // width
+        end = (i + 1) * len(values) // width
+        groups.append(sum(values[start:end]) / (end - start))
+    return groups
+
+
+def spark_text(values: list[float]) -> str:
+    """One character per value, from blank (0) to a full block (the largest value)."""
+    most = max(values, default=0) or 1
+    return "".join(
+        SPARK[max(1, round(value / most * (len(SPARK) - 1)))] if value > 0 else SPARK[0] for value in values
+    )

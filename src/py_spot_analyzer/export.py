@@ -4,10 +4,11 @@ The real files differ from Spotify's "Read Me First" PDF: `ts` is ISO UTC with a
 (`2019-08-28T16:56:17Z`), the IP field is `ip_addr`, and there are audiobook fields.
 """
 
+import calendar
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime, tzinfo
+from datetime import date, datetime, timedelta, tzinfo
 from pathlib import Path
 
 import msgspec
@@ -53,7 +54,7 @@ class Play(msgspec.Struct, frozen=True, gc=False):  # a Struct is built much fas
 
 @dataclass(frozen=True)
 class Wrapped:
-    year: int
+    year: int | None  # None = all time
     total_minutes: int
     top_artists: list[tuple[str, int]]  # (artist, minutes)
     top_tracks: list[tuple[str, str, int]]  # (track, artist, minutes)
@@ -165,12 +166,75 @@ def wrapped_by_year(plays: Iterable[Play], top_n: int = TOP_N) -> dict[int, Wrap
     return {year: wrapped(year_plays, year, top_n) for year, year_plays in by_year.items()}
 
 
-def wrapped(plays: Iterable[Play], year: int, top_n: int = TOP_N) -> Wrapped:
-    """Total minutes and the top artists and tracks by time played in one year."""
-    result = tops((play for play in plays if play.played_at.year == year), top_n)
+def wrapped(plays: Iterable[Play], year: int | None, top_n: int = TOP_N) -> Wrapped:
+    """Total minutes and the top artists and tracks by time played in one year (None = all time)."""
+    result = tops((play for play in plays if year is None or play.played_at.year == year), top_n)
     return Wrapped(
         year=year,
         total_minutes=result.total_minutes,
         top_artists=result.top_artists,
         top_tracks=result.top_tracks,
+    )
+
+
+@dataclass(frozen=True)
+class Listening:
+    """When the user listens, in one year or (year None) over the whole export."""
+
+    year: int | None
+    total_minutes: int
+    columns: list[tuple[str, int]]  # (label, minutes): the 12 months of the year, or every year
+    first_day: date | None  # the first day of `daily`
+    daily: list[int]  # minutes per day, from first_day to the last day with a play
+    heatmap: list[list[int]]  # minutes, [weekday 0 = Monday][hour 0..23], local time
+    active_days: int  # days with at least one play
+
+    @property
+    def busiest_hour(self) -> int | None:
+        hours = [sum(day[hour] for day in self.heatmap) for hour in range(24)]
+        return hours.index(max(hours)) if any(hours) else None
+
+    @property
+    def busiest_weekday(self) -> int | None:
+        days = [sum(day) for day in self.heatmap]
+        return days.index(max(days)) if any(days) else None
+
+
+def listening(plays: Iterable[Play], year: int | None) -> Listening:
+    """Minutes per month (or per year), per day and per weekday x hour, in one pass."""
+    total = 0
+    by_column: dict[int, int] = defaultdict(int)
+    by_day: dict[date, int] = defaultdict(int)
+    heat = [[0] * 24 for _ in range(7)]
+    for play in plays:
+        played_at = play.played_at
+        if year is not None and played_at.year != year:
+            continue
+        ms = play.ms_played
+        total += ms
+        by_column[played_at.month if year is not None else played_at.year] += ms
+        by_day[played_at.date()] += ms
+        heat[played_at.weekday()][played_at.hour] += ms
+
+    if year is not None:
+        columns = [(calendar.month_abbr[month], to_minutes(by_column[month])) for month in range(1, 13)]
+        first_day = date(year, 1, 1) if by_day else None
+    else:
+        columns = [(str(y), to_minutes(ms)) for y, ms in sorted(by_column.items())]
+        first_day = min(by_day) if by_day else None
+    daily: list[int] = []
+    if first_day is not None:
+        last_day = max(by_day)
+        daily = [
+            to_minutes(by_day.get(first_day + timedelta(days=offset), 0))
+            for offset in range((last_day - first_day).days + 1)
+        ]
+    return Listening(
+        year=year,
+        total_minutes=to_minutes(total),
+        columns=columns,
+        first_day=first_day,
+        daily=daily,
+        heatmap=[[to_minutes(ms) for ms in day] for day in heat],
+        active_days=sum(1 for ms in by_day.values() if ms > 0),
     )

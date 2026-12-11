@@ -43,6 +43,12 @@ PALETTE: list[tuple[str, ...]] = [
         (f"g{i}", low, "default", "", high, "default")
         for i, (low, high) in enumerate(zip(GRADIENT_16, GRADIENT, strict=True))
     ],
+    # The same colours as background: urwid's BarGraph fills its bars with the background colour.
+    *[
+        (f"gb{i}", "default", low, "", "default", high)
+        for i, (low, high) in enumerate(zip(GRADIENT_16, GRADIENT, strict=True))
+    ],
+    ("heat_empty", "dark gray", "default", "", "#303030", "default"),
 ]
 
 

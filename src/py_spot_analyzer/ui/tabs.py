@@ -2,28 +2,32 @@
 
 import threading
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 import urwid
 
 from py_spot_analyzer.export import (
+    Listening,
     Play,
     Tops,
     Wrapped,
+    listening,
     load_plays,
-    minutes_per_year,
     tops,
     wrapped,
     wrapped_by_year,
-    years,
 )
 from py_spot_analyzer.spotify import TIME_RANGES, TOP_LIMIT, Genres, Overview, SpotifyClient, Track
 from py_spot_analyzer.ui.widgets import (
+    WEEKDAYS,
     Card,
-    bar_row,
+    Sparkline,
     card_grid,
     chip_bar,
+    column_chart,
+    drop_down,
+    heatmap,
     numbered_rows,
     ranked_rows,
     scrolling,
@@ -54,16 +58,8 @@ class Tab:
     def view(self, data: Any) -> urwid.Widget:
         raise NotImplementedError
 
-    def keypress(self, key: str) -> bool:
-        """Handle a tab-specific key. Return True when the data must be loaded again."""
-        return False
-
     def warm(self) -> None:
         """Load the data of the other periods into the tab's cache. Runs in a worker thread."""
-
-    def hints(self) -> list[tuple[str, str]]:
-        """(key, action) pairs for the footer."""
-        return []
 
     def status(self) -> str:
         """The current period, for the header."""
@@ -91,6 +87,7 @@ class ExportHistory:
         self.loader = loader
         self._plays: list[Play] | None = None
         self._span: tuple[datetime, datetime] | None = None
+        self._years: list[int] = []
         self._lock = threading.Lock()
 
     def preload(self) -> None:
@@ -112,12 +109,102 @@ class ExportHistory:
                         min(play.played_at for play in plays),
                         max(play.played_at for play in plays),
                     )
+                    self._years = sorted({play.played_at.year for play in plays})
                 self._plays = plays
             return self._plays
 
     def span(self) -> tuple[datetime, datetime] | None:
         """First and last play, once the export is loaded; never blocks."""
         return self._span
+
+    def years(self) -> list[int]:
+        """Years with plays, oldest first, once the export is loaded; never blocks."""
+        return self._years
+
+
+ALL: str = "all"  # the export period id for "All time"
+
+
+class ExportPeriod:
+    """The period of all export tabs: a year or All time. Starts on the newest year; shared by the tabs."""
+
+    def __init__(self, history: ExportHistory):
+        self.history = history
+        self.selected: str | None = None
+
+    def choices(self) -> list[tuple[str, str]]:
+        """All time first, then the years from old to new, so `←` goes back in time."""
+        return [(ALL, "All time"), *[(str(year), str(year)) for year in self.history.years()]]
+
+    def current(self) -> str:
+        if self.selected is not None:
+            return self.selected
+        years = self.history.years()
+        return str(years[-1]) if years else ALL
+
+    def year(self) -> int | None:
+        current = self.current()
+        return None if current == ALL else int(current)
+
+    def label(self) -> str:
+        return dict(self.choices()).get(self.current(), "")
+
+    def select(self, choice: str) -> bool:
+        if choice in dict(self.choices()) and choice != self.current():
+            self.selected = choice
+            return True
+        return False
+
+
+class ExportTab(Tab):
+    """A tab that shows the shared export period, chosen with a DropDown or `←`/`→`."""
+
+    def __init__(self, history: ExportHistory, period: ExportPeriod):
+        super().__init__()
+        self.history = history
+        self.period = period
+        self.cache: dict[str, Any] = {}  # period id -> data
+
+    def period_choices(self) -> list[tuple[str, str]]:
+        return self.period.choices()
+
+    def period_id(self) -> str:
+        return self.period.current()
+
+    def select_period(self, choice: str) -> bool:
+        return self.period.select(choice)
+
+    def status(self) -> str:
+        return self.period.label()
+
+    def period_bar(self) -> urwid.Widget:
+        choices = self.period_choices()
+        width = max(len(label) for _, label in choices) + 4
+        return urwid.Columns(
+            [
+                (urwid.PACK, urwid.Text(("dim", "Period "))),
+                (width, drop_down(choices, self.period_id(), self.pick_period)),
+                urwid.Text(("dim", "   ← → or click"), wrap="clip"),
+            ]
+        )
+
+    def load(self) -> Any:
+        self.history.plays()  # the years must be known before the period
+        return self.load_period(self.period.current())
+
+    def load_period(self, period_id: str) -> Any:
+        if period_id not in self.cache:
+            year = None if period_id == ALL else int(period_id)
+            self.cache[period_id] = self.compute(self.history.plays(), year)
+        return self.cache[period_id]
+
+    def compute(self, plays: list[Play], year: int | None) -> Any:
+        raise NotImplementedError
+
+    def warm(self) -> None:
+        self.history.plays()
+        for period_id, _ in reversed(self.period.choices()):  # newest first
+            self.load_period(period_id)
 
 
 ALL_TIME: str = "a"  # the period key for "All time", read from the data export
@@ -153,12 +240,6 @@ class TopTab(Tab):
             self.period = choice
             return True
         return False
-
-    def keypress(self, key: str) -> bool:
-        return self.select_period(key)
-
-    def hints(self) -> list[tuple[str, str]]:
-        return [("/".join(self.periods()), "period"), ("p", "pick")]
 
     def status(self) -> str:
         return self.periods()[self.period]
@@ -273,85 +354,62 @@ class OverviewTab(Tab):
         )
 
 
-class ListeningTimeTab(Tab):
+def hour_text(hour: int | None) -> str:
+    return "—" if hour is None else f"{hour:02d}:00–{(hour + 1) % 24:02d}:00"
+
+
+class ListeningTimeTab(ExportTab):
+    """When you listen: minutes per month (a year) or per year (all time), every day, weekday x hour."""
+
     title = "Listening time"
 
-    def __init__(self, history: ExportHistory):
-        super().__init__()
-        self.history = history
+    def compute(self, plays: list[Play], year: int | None) -> Listening:
+        return listening(plays, year)
 
-    def load(self) -> list[tuple[int, int]]:
-        return minutes_per_year(self.history.plays())
-
-    def status(self) -> str:
-        return "All time"
-
-    def view(self, data: list[tuple[int, int]]) -> urwid.Widget:
-        total = sum(minutes for _, minutes in data)
-        most = max((minutes for _, minutes in data), default=0)
+    def view(self, data: Listening) -> urwid.Widget:
+        days = len(data.daily)
+        per_day = data.total_minutes // data.active_days if data.active_days else 0
         cards = [
-            stat_card(f"{total:,}", "Minutes"),
-            stat_card(f"{total // 60:,}", "Hours"),
-            stat_card(f"{total / 1440:,.1f}", "Days"),
-            stat_card(str(len(data)), "Years"),
+            stat_card(f"{data.total_minutes:,}", "Minutes"),
+            stat_card(f"{data.total_minutes // 60:,}", "Hours"),
+            stat_card(f"{data.active_days:,} of {days:,}", "Music days"),
+            stat_card(f"{per_day:,} min", "Per music day"),
         ]
-        years_card = Card(
-            urwid.Pile([bar_row(str(year), minutes, most, f"{minutes:,} min", label_width=6) for year, minutes in data]),
-            "Minutes per year",
+        weekday = data.busiest_weekday
+        busiest = urwid.Text(
+            [
+                ("dim", "Busiest hour "),
+                ("title", hour_text(data.busiest_hour)),
+                ("dim", "   ·   busiest day "),
+                ("title", "—" if weekday is None else WEEKDAYS[weekday]),
+            ]
         )
-        return scrolling([card_grid(cards, cell_width=17), urwid.Divider(), years_card])
+        widgets: list[urwid.Widget] = [self.period_bar(), urwid.Divider(), card_grid(cards, cell_width=17)]
+        if data.total_minutes:
+            columns_title = "Minutes per month" if data.year is not None else "Minutes per year"
+            last_day = data.first_day + timedelta(days=days - 1)
+            span = f"{data.first_day:%d.%m.%Y} – {last_day:%d.%m.%Y}"
+            widgets += [
+                Card(column_chart(data.columns), columns_title),
+                Card(urwid.Pile([Sparkline(data.daily), urwid.Text(("dim", span), align="right")]), "Every day"),
+                Card(urwid.Pile([heatmap(data.heatmap), urwid.Divider(), busiest]), "When you listen"),
+            ]
+        else:
+            widgets += [urwid.Divider(), urwid.Text(("dim", "No plays in this period."))]
+        return scrolling(widgets)
 
 
-class WrappedTab(Tab):
+class WrappedTab(ExportTab):
     title = "Wrapped"
 
-    def __init__(self, history: ExportHistory):
-        super().__init__()
-        self.history = history
-        self.years: list[int] = []  # newest first
-        self.index = 0
-        self.cache: dict[int, Wrapped] = {}  # year -> Wrapped
-
-    def load(self) -> Wrapped:
-        plays = self.history.plays()
-        self.years = years(plays)
-        if not self.years:
-            raise ValueError("The export has no music plays.")
-        year = self.years[self.index]
-        if year not in self.cache:
-            self.cache[year] = wrapped(plays, year)
-        return self.cache[year]
+    def compute(self, plays: list[Play], year: int | None) -> Wrapped:
+        return wrapped(plays, year)
 
     def warm(self) -> None:
-        self.cache = {**wrapped_by_year(self.history.plays()), **self.cache}
-
-    def period_choices(self) -> list[tuple[str, str]]:
-        return [(str(year), str(year)) for year in reversed(self.years)]
-
-    def period_id(self) -> str:
-        return str(self.years[self.index]) if self.years else ""
-
-    def select_period(self, choice: str) -> bool:
-        ids = [str(year) for year in self.years]
-        if choice in ids and ids.index(choice) != self.index:
-            self.index = ids.index(choice)
-            return True
-        return False
-
-    def keypress(self, key: str) -> bool:
-        if key == "[" and self.index < len(self.years) - 1:
-            self.index += 1  # older year
-            return True
-        if key == "]" and self.index > 0:
-            self.index -= 1  # newer year
-            return True
-        return False
-
-    def hints(self) -> list[tuple[str, str]]:
-        return [("[ ]", "year"), ("p", "pick")]
-
-    def status(self) -> str:
-        return self.period_id()
+        plays = self.history.plays()
+        for year, result in wrapped_by_year(plays).items():  # one pass for all the years
+            self.cache.setdefault(str(year), result)
+        self.load_period(ALL)
 
     def view(self, data: Wrapped) -> urwid.Widget:
         cards = [
@@ -360,13 +418,12 @@ class WrappedTab(Tab):
             stat_card(data.top_artists[0][0] if data.top_artists else "—", "Top artist"),
         ]
         tracks = [(f"{track} — {artist}", minutes) for track, artist, minutes in data.top_tracks]
-        return scrolling(
-            [
-                self.period_bar(),
-                urwid.Divider(),
-                card_grid(cards, cell_width=23),
-                urwid.Divider(),
+        widgets: list[urwid.Widget] = [self.period_bar(), urwid.Divider(), card_grid(cards, cell_width=23)]
+        if data.top_artists:
+            widgets += [
                 Card(urwid.Pile(ranked_rows(data.top_artists)), "Top artists"),
                 Card(urwid.Pile(ranked_rows(tracks)), "Top tracks"),
             ]
-        )
+        else:
+            widgets += [urwid.Divider(), urwid.Text(("dim", "No plays in this period."))]
+        return scrolling(widgets)
