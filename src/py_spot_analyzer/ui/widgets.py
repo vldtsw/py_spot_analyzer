@@ -287,3 +287,49 @@ def share_table(heading: str, items: Sequence[tuple[str, int]], total: int) -> u
     ]
     table = urwid.Table(columns, rows, header_attr="dim", dividechars=2)
     return urwid.WidgetDisable(table)  # read-only: keep the focus (and PgUp/PgDn) in the list around it
+
+
+class MouseOnly(urwid.WidgetWrap):
+    """Lets clicks through but never takes the focus or a key, so PgUp/PgDn keep scrolling the list."""
+
+    def selectable(self) -> bool:
+        return False
+
+    def keypress(self, size, key):
+        return key
+
+
+def sortable_table(
+    columns: Sequence[tuple[str, bool]],
+    rows: Sequence[Sequence[tuple[str, Any]]],
+    sort_by: int,
+) -> urwid.Widget:
+    """A urwid Table that sorts by a column when its name is clicked; a second click turns the order.
+
+    `columns` holds (name, numeric); a numeric column is right-aligned and sorts the biggest first.
+    Each cell is (text, sort value). The table starts sorted by column `sort_by`.
+    """
+    table = urwid.Table(
+        [
+            urwid.TableColumn(name, width=urwid.WHSettings.PACK, align="right" if numeric else "left")
+            for name, numeric in columns
+        ],
+        [[text for text, _ in row] for row in rows],
+        sortable=True,
+        header_attr="dim",
+        dividechars=2,
+    )
+    values = {id(table_row): row for table_row, row in zip(table.body, rows, strict=True)}
+
+    def sort(column: int, reverse: bool) -> None:
+        table.sort(column, key=lambda table_row: values[id(table_row)][column][1], reverse=reverse)
+
+    def on_header(_table: urwid.Table, column: int) -> bool:
+        numeric = columns[column][1]
+        same = table.sort_column == column
+        sort(column, not table.sort_reverse if same else numeric)
+        return True
+
+    urwid.connect_signal(table, "header activated", on_header)
+    sort(sort_by, columns[sort_by][1])
+    return MouseOnly(table)

@@ -10,6 +10,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, tzinfo
 from pathlib import Path
+from typing import Any
 
 import msgspec
 
@@ -319,3 +320,111 @@ def listening(plays: Iterable[Play], year: int | None) -> Listening:
         heatmap=[[to_minutes(ms) for ms in day] for day in heat],
         active_days=sum(1 for ms in by_day.values() if ms > 0),
     )
+
+
+@dataclass(frozen=True)
+class Discovery:
+    """New artists and streaks in one year or (year None) over the whole export.
+
+    An artist is discovered on its first play of SKIP_MS or longer.
+    """
+
+    year: int | None
+    new_artists: int
+    columns: list[tuple[str, int]]  # new artists per month of the year, or per year
+    top_new: list[tuple[str, date, int]]  # (artist, first heard, minutes in the period), most minutes first
+    daily_streak: int  # the most days in a row with a music play
+    daily_streak_start: date | None
+    artist_streak: int  # the most plays in a row of one artist (plays under SKIP_MS are left out)
+    artist_streak_artist: str | None
+    artist_streak_start: date | None
+
+
+@dataclass
+class _Run:
+    """The longest run found so far."""
+
+    length: int = 0
+    start: Any = None
+    name: str | None = None
+
+    def offer(self, length: int, start: Any, name: str | None = None) -> None:
+        if length > self.length:
+            self.length, self.start, self.name = length, start, name
+
+
+def _longest_day_run(days: Iterable[date]) -> _Run:
+    best = _Run()
+    run_start, previous, length = None, None, 0
+    for day in sorted(days):
+        if previous is not None and day - previous == timedelta(days=1):
+            length += 1
+        else:
+            run_start, length = day, 1
+        best.offer(length, run_start)
+        previous = day
+    return best
+
+
+def discovery_by_period(plays: Iterable[Play], top_n: int = TOP_N) -> dict[int | None, Discovery]:
+    """`Discovery` for every year and for all time (key None), in one pass over the sorted plays."""
+    first_heard: dict[str, datetime] = {}
+    new_by_year: dict[int, dict[int, int]] = defaultdict(lambda: defaultdict(int))  # year -> month -> count
+    new_ms: dict[int, dict[str, int]] = defaultdict(lambda: defaultdict(int))  # year -> new artist -> ms
+    all_ms: dict[str, int] = defaultdict(int)
+    days: dict[int, set[date]] = defaultdict(set)
+    artist_runs: dict[int | None, _Run] = defaultdict(_Run)
+    run_artist, run_length, run_start = None, 0, None
+
+    def end_run() -> None:
+        if run_artist is not None:
+            artist_runs[run_start.year].offer(run_length, run_start, run_artist)
+            artist_runs[None].offer(run_length, run_start, run_artist)
+
+    for play in sorted(plays, key=lambda play: play.played_at):
+        played_at, artist = play.played_at, play.artist
+        if play.ms_played > 0:
+            days[played_at.year].add(played_at.date())
+        all_ms[artist] += play.ms_played
+        if play.ms_played < SKIP_MS:
+            continue
+        if artist not in first_heard:
+            first_heard[artist] = played_at
+            new_by_year[played_at.year][played_at.month] += 1
+        if first_heard[artist].year == played_at.year:
+            new_ms[played_at.year][artist] += play.ms_played
+        if artist == run_artist:
+            run_length += 1
+        else:
+            end_run()
+            run_artist, run_length, run_start = artist, 1, played_at.date()
+    end_run()
+
+    def top(ms_by_artist: dict[str, int]) -> list[tuple[str, date, int]]:
+        ranked = sorted(ms_by_artist.items(), key=lambda item: item[1], reverse=True)[:top_n]
+        return [(artist, first_heard[artist].date(), to_minutes(ms)) for artist, ms in ranked]
+
+    def result(year: int | None, columns, top_new, day_run: _Run) -> Discovery:
+        artist_run = artist_runs[year]
+        return Discovery(
+            year=year,
+            new_artists=sum(count for _, count in columns),
+            columns=columns,
+            top_new=top_new,
+            daily_streak=day_run.length,
+            daily_streak_start=day_run.start,
+            artist_streak=artist_run.length,
+            artist_streak_artist=artist_run.name,
+            artist_streak_start=artist_run.start,
+        )
+
+    results: dict[int | None, Discovery] = {}
+    for year in sorted(days):
+        months = new_by_year[year]
+        columns = [(calendar.month_abbr[month], months[month]) for month in range(1, 13)]
+        results[year] = result(year, columns, top(new_ms[year]), _longest_day_run(days[year]))
+    heard = {artist: ms for artist, ms in all_ms.items() if artist in first_heard}
+    columns = [(str(year), sum(new_by_year[year].values())) for year in sorted(days)]
+    all_days = (day for year_days in days.values() for day in year_days)
+    results[None] = result(None, columns, top(heard), _longest_day_run(all_days))
+    return results

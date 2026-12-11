@@ -2,6 +2,7 @@ import pytest
 
 from py_spot_analyzer.ui.charts import bar_text, bins, spark_text
 from py_spot_analyzer.ui.theme import GRADIENT, gradient_attr, terminal_colors
+from py_spot_analyzer.ui.widgets import sortable_table
 
 
 @pytest.mark.parametrize(
@@ -47,3 +48,18 @@ def test_bins_average_into_the_width():
 def test_spark_text_scales_to_the_largest_value():
     assert spark_text([0, 4, 8]) == " ▄█"
     assert spark_text([0.1, 8]) == "▁█"  # a small value stays visible
+
+
+def test_sortable_table_sorts_by_a_clicked_column_and_turns_on_a_second_click():
+    rows = [[("Bb", "bb"), ("5", 5)], [("Aa", "aa"), ("1,200", 1200)], [("Cc", "cc"), ("9", 9)]]
+    table = sortable_table([("Artist", False), ("Minutes", True)], rows, sort_by=1)
+
+    def names():
+        return [line.decode().split()[0] for line in table.render((30,)).text[1:]]
+
+    assert names() == ["Aa", "Cc", "Bb"]  # numbers: the biggest first
+    table.mouse_event((30,), "mouse press", 1, 1, 0, True)
+    assert names() == ["Aa", "Bb", "Cc"]
+    table.mouse_event((30,), "mouse press", 1, 1, 0, True)
+    assert names() == ["Cc", "Bb", "Aa"]
+    assert not table.selectable()  # PgUp/PgDn keep scrolling the tab

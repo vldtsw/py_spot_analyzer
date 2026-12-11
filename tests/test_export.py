@@ -6,8 +6,10 @@ import pytest
 
 from py_spot_analyzer.export import (
     NoExportError,
+    Play,
     Wrapped,
     device_family,
+    discovery_by_period,
     find_history_files,
     listening,
     load_plays,
@@ -220,7 +222,7 @@ def test_wrapped_tab_shows_habits_devices_and_countries():
     app.show(5)
     app.handle_key("left")  # 2024
 
-    screen = render(app, (120, 60))
+    screen = render(app, (120, 120))
     for text in ("20%", "Skipped", "55%", "Shuffle", "36%", "Offline", "Album Two — Artist Two"):
         assert text in screen
     assert screen.index("Android") < screen.index("Linux")  # devices, most minutes first
@@ -241,3 +243,40 @@ def test_footer_tells_once_when_the_export_is_loaded():
     app.show(4)
 
     assert "Export loaded: 7 plays" in render(app).splitlines()[-1]
+
+
+def test_discovery_new_artists_and_streaks_per_year(plays):
+    found = discovery_by_period(plays)
+
+    assert found[2023].new_artists == 1  # Artist Two, the first play of the export
+    assert found[2024].new_artists == 1 and found[2024].columns[2] == ("Mar", 1)
+    assert found[2024].top_new == [("Artist One", date(2024, 3, 1), 5)]
+    assert (found[2024].daily_streak, found[2024].daily_streak_start) == (4, date(2024, 3, 1))
+    # Artist Two on 3 March, 4 March and 1 January 2025; the 10 s play between does not count.
+    assert (found[2024].artist_streak, found[2024].artist_streak_artist) == (3, "Artist Two")
+    assert found[2025].new_artists == 0 and found[2025].daily_streak == 1
+
+
+def test_discovery_all_time_counts_new_artists_per_year(plays):
+    found = discovery_by_period(plays)[None]
+
+    assert found.columns == [("2023", 1), ("2024", 1), ("2025", 0)]
+    assert found.new_artists == 2 and found.daily_streak == 4
+    assert [artist for artist, _, _ in found.top_new] == ["Artist Two", "Artist One"]
+
+
+def test_discovery_skips_do_not_discover_an_artist():
+    play = Play(datetime(2024, 1, 1, 12), 10_000, "spotify:track:x", "Skipped Artist", "Song")
+
+    assert discovery_by_period([play])[2024].new_artists == 0
+
+
+def test_wrapped_tab_shows_discovery_and_the_first_year_note():
+    app = build_app(None, ExportHistory(lambda: load_plays(EXPORT, tz=KYIV)))
+    app.show(5)
+    app.handle_key("left")
+    app.handle_key("left")  # 2023, the first year of the export
+
+    screen = render(app, (120, 120))
+    assert "Discovery" in screen and "Most played new artists" in screen
+    assert "Your export starts on 01.06.2023, so every artist of 2023 is new." in screen

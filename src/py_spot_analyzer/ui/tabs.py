@@ -10,10 +10,12 @@ import urwid
 from py_spot_analyzer.export import (
     SKIP_MS,
     UNKNOWN_COUNTRY,
+    Discovery,
     Listening,
     Play,
     Tops,
     Wrapped,
+    discovery_by_period,
     listening,
     load_plays,
     tops,
@@ -35,6 +37,7 @@ from py_spot_analyzer.ui.widgets import (
     ranked_rows,
     scrolling,
     share_table,
+    sortable_table,
     stat_card,
 )
 
@@ -406,16 +409,30 @@ class ListeningTimeTab(ExportTab):
 class WrappedTab(ExportTab):
     title = "Wrapped"
 
-    def compute(self, plays: list[Play], year: int | None) -> Wrapped:
-        return wrapped(plays, year)
+    def __init__(self, history: ExportHistory, period: ExportPeriod):
+        super().__init__(history, period)
+        self._discoveries: dict[int | None, Discovery] | None = None
+        self._discovery_lock = threading.Lock()  # the load and the warm-up threads both ask
+
+    def discoveries(self, plays: list[Play]) -> dict[int | None, Discovery]:
+        """New artists and streaks of every period: they need all the plays in order, so all at once."""
+        with self._discovery_lock:
+            if self._discoveries is None:
+                self._discoveries = discovery_by_period(plays)
+            return self._discoveries
+
+    def compute(self, plays: list[Play], year: int | None) -> tuple[Wrapped, Discovery | None]:
+        return wrapped(plays, year), self.discoveries(plays).get(year)
 
     def warm(self) -> None:
         plays = self.history.plays()
+        found = self.discoveries(plays)
         for year, result in wrapped_by_year(plays).items():  # one pass for all the years
-            self.cache.setdefault(str(year), result)
+            self.cache.setdefault(str(year), (result, found.get(year)))
         self.load_period(ALL)
 
-    def view(self, data: Wrapped) -> urwid.Widget:
+    def view(self, data: tuple[Wrapped, Discovery | None]) -> urwid.Widget:
+        data, found = data
         widgets: list[urwid.Widget] = [self.period_bar(), urwid.Divider()]
         if not data.plays:
             return scrolling(widgets + [urwid.Text(("dim", "No plays in this period."))])
@@ -435,10 +452,52 @@ class WrappedTab(ExportTab):
             Card(urwid.Pile(ranked_rows(data.top_artists)), "Top artists"),
             Card(urwid.Pile(ranked_rows(tracks)), "Top tracks"),
             Card(urwid.Pile(ranked_rows(albums)), "Top albums"),
+            *(self.discovery_widgets(found) if found else []),
             Card(share_table("Device", data.devices, data.total_minutes), "Devices"),
             Card(share_table("Country", countries, data.total_minutes), "Countries"),
         ]
         return scrolling(widgets)
+
+
+    def discovery_widgets(self, found: Discovery) -> list[urwid.Widget]:
+        cards = [
+            stat_card(f"{found.new_artists:,}", "New artists"),
+            stat_card(f"{found.daily_streak:,} days", "Daily streak"),
+            stat_card(f"{found.artist_streak:,} plays", "Artist streak"),
+        ]
+        notes = []
+        if found.daily_streak_start:
+            last = found.daily_streak_start + timedelta(days=found.daily_streak - 1)
+            notes.append(f"Daily streak: music every day, {found.daily_streak_start:%d.%m.%Y} – {last:%d.%m.%Y}.")
+        if found.artist_streak_artist:
+            notes.append(
+                f"Artist streak: {found.artist_streak_artist}, {found.artist_streak} plays in a row"
+                f" from {found.artist_streak_start:%d.%m.%Y}."
+            )
+        span = self.history.span()
+        if span and found.year == span[0].year:
+            notes.append(f"Your export starts on {span[0]:%d.%m.%Y}, so every artist of {found.year} is new.")
+        rows = [
+            [(artist, artist.casefold()), (f"{first:%d.%m.%Y}", first), (f"{minutes:,}", minutes)]
+            for artist, first, minutes in found.top_new
+        ]
+        chart_title = "New artists per year" if found.year is None else "New artists per month"
+        table_title = "Most played artists" if found.year is None else "Most played new artists"
+        widgets: list[urwid.Widget] = [
+            urwid.Divider(),
+            urwid.Text(("title", " Discovery")),
+            urwid.Text(
+                ("dim", f" New artist: first play of {SKIP_MS // 1000} s or more. Artist streak: shorter plays left out.")
+            ),
+            card_grid(cards, cell_width=17),
+            *[urwid.Text(("dim", note)) for note in notes],
+            Card(column_chart(found.columns, height=6), chart_title),
+        ]
+        if rows:
+            table = sortable_table([("Artist", False), ("First heard", False), ("Minutes", True)], rows, sort_by=2)
+            hint = urwid.Text(("dim", "Click a column name to sort."))
+            widgets.append(Card(urwid.Pile([table, urwid.Divider(), hint]), table_title))
+        return widgets
 
 
 def country_name(code: str) -> str:
