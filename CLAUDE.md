@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Personal project: a console (urwid) app that shows statistics about the user's own Spotify account, with the goal of "Spotify Wrapped"-like insights. Today it shows only the account name and the number of liked tracks. The agreed v1.0 scope (features, uv migration, tests) is the "Roadmap: v1.0" section in `README.md`; anything not listed there is out of scope for v1.0.
+Personal project: a console (urwid) app that shows statistics about the user's own Spotify account, with the goal of "Spotify Wrapped"-like insights. Today it has the Overview, Listening time and Wrapped tabs; the other tabs are placeholders. The agreed v1.0 scope (features, uv migration, tests) is the "Roadmap: v1.0" section in `README.md`; anything not listed there is out of scope for v1.0.
 
 ## Commands
 
@@ -27,8 +27,9 @@ Package `src/py_spot_analyzer/` (entry point `py-spot-analyzer` → `main:main`)
 - `main.py` — entry. If `.env` is missing in the current directory it runs `env_setup()` first. It calls `SpotifyClient.login()` **before** the UI starts, because a missing/out-of-scope token opens a browser login that would break the urwid screen.
 - `spotify.py` — `SpotifyClient` wraps `spotipy` with `SpotifyOAuth`. Credentials come from `.env` via `python-dotenv`: `SPOTIPY_CLIENT_ID`, `SPOTIPY_CLIENT_SECRET`, `SPOTIPY_REDIRECT_URI` (must be a `127.0.0.1` loopback URI with a port; Spotify rejects `localhost`). `SCOPES` holds every scope v1.0 needs; changing it makes spotipy discard the cached token and log in again. Statistics logic lives here as pure functions/dataclasses (e.g. `count_playlists`, `Overview`) so it can be tested; `SpotifyClient(sp=fake)` accepts a fake `spotipy.Spotify`.
 - `ui.py` — `App` owns the urwid `Frame` (title, tab bar, body, footer) and `MainLoop`. Each screen is a `Tab` subclass with `load()` (blocking API call, may raise), `view(data)` (returns a widget) and optional `keypress(key)` (return True to reload). `App` loads a tab lazily on first open (shows "Loading…" via a 0-second alarm first), caches the result in memory, and shows any exception in the tab with `r` to retry. Keys: `1`–`6`, `Tab`/`Shift+Tab`, `q`. `build_app()` defines the tab list; a new feature is a client method + a `Tab` subclass registered there.
+- `export.py` — reads the Extended streaming history from `data/` (any `Streaming_History_*.json` below it): music plays only, exact duplicates dropped, UTC `ts` converted to local time. Pure functions (`minutes_per_year`, `wrapped`). In `ui.py`, one `ExportHistory` loads the plays once (about 5 s for the real export) and the Listening time and Wrapped tabs share it. The real export format differs from Spotify's PDF; see the module docstring.
 - `env_setup.py` — prompts for the three credentials and writes `.env`.
 
-Tests (`tests/`) use only hand-written fake data in `tests/fixtures/` and a `FakeSpotify` in `conftest.py` — never real account data. They cover the statistics logic, not the urwid screens.
+Tests (`tests/`) use only hand-written fake data in `tests/fixtures/` (including a fake export in `tests/fixtures/streaming_history/`) and a `FakeSpotify` in `conftest.py` — never real account data. They cover the statistics logic and a few headless screen checks.
 
-Runtime files in the working directory (git-ignored): `.env` (credentials) and `.cache` (spotipy's OAuth token cache). Both are resolved relative to the current directory, so always run from the repo root.
+Runtime files in the working directory (git-ignored): `.env` (credentials), `.cache` (spotipy's OAuth token cache) and `data/` (the private data export). All three are resolved relative to the current directory, so always run from the repo root.

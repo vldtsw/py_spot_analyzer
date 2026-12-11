@@ -6,7 +6,7 @@ A personal tool: it reads only your own account.
 
 ### Status
 
-Today the app shows your account name and the number of your liked tracks. Work on v1.0 is in progress (see the roadmap below).
+Today the app has the Overview tab (account name, liked tracks, saved albums, followed artists, playlists) and the two tabs from the data export: Listening time and Wrapped. Work on v1.0 is in progress (see the roadmap below).
 
 ### Requirements
 
@@ -45,8 +45,8 @@ v1.0 is a fixed list. Anything else goes to "Later".
 
 The Web API has no listening time and no full history. These features read your **Extended streaming history** from `data/` (see [Getting your Spotify data export](#getting-your-spotify-data-export)). Without an export, they show "No export loaded".
 
-5. **Listening time:** minutes listened per year, over the whole account lifetime.
-6. **Your Wrapped:** the top artists and tracks by time played, for a year you choose.
+5. **Listening time:** minutes listened per year, over the whole account lifetime. (done)
+6. **Your Wrapped:** the top artists and tracks by time played, for a year you choose (`←`/`→` changes the year). (done)
 
 ### Getting your Spotify data export
 
@@ -55,7 +55,16 @@ Features 5 and 6 need the **Extended streaming history** package. It covers your
 1. Log in at spotify.com and open the [Account Privacy](https://www.spotify.com/account/privacy/) page.
 2. In the **Download your data** tool, select **Extended streaming history**. Spotify offers three packages (Account data, Extended streaming history, Technical log information). You can request them separately or all at once.
 3. Wait for Spotify to deliver the data. Spotify's support pages do not state the delivery time. Third-party reports say it can take up to 30 days, so request it early.
-4. Unzip the ZIP file into `data/` in the project directory. It contains several JSON files and a "Read Me First - Extended Streaming History" file that describes each field.
+4. Unzip the ZIP file into `data/` in the project directory. A subfolder is fine (for example `data/Spotify Extended Streaming History/`): the app reads every `Streaming_History_*.json` file under `data/`. The ZIP also contains a "Read Me First" PDF that describes each field.
+
+How the app counts:
+
+- Music only. Podcast episodes and audiobooks are left out.
+- Time is the `ms_played` of each play, so short and skipped plays count only with the time you really listened.
+- Years are in the local time of your computer. Spotify stores UTC, so a play near midnight on 31 December can move to the next year.
+- Exact duplicate rows in the export (same time, track, play time, start and end reason) are counted once.
+
+The real files differ a little from the PDF: `ts` looks like `2019-08-28T16:56:17Z`, the IP field is `ip_addr`, and there are `audiobook_*` fields.
 
 `data/` is git-ignored, because the export contains private data (for example, IP addresses and your full listening history). If the tool does not work for you, you can also ask privacy@spotify.com for the data.
 

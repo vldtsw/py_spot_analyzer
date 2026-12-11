@@ -1,0 +1,108 @@
+import json
+from datetime import UTC
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from py_spot_analyzer.export import (
+    NoExportError,
+    Wrapped,
+    find_history_files,
+    load_plays,
+    minutes_per_year,
+    parse_plays,
+    wrapped,
+    years,
+)
+from py_spot_analyzer.ui import ExportHistory, build_app
+
+EXPORT = Path(__file__).parent / "fixtures" / "streaming_history"
+KYIV = ZoneInfo("Europe/Kyiv")
+
+
+@pytest.fixture
+def plays():
+    return load_plays(EXPORT, tz=KYIV)
+
+
+def test_find_history_files_searches_subfolders():
+    assert [path.name for path in find_history_files(EXPORT)] == ["Streaming_History_Audio_2024.json"]
+
+
+def test_load_plays_without_files_raises(tmp_path):
+    with pytest.raises(NoExportError, match="No export loaded"):
+        load_plays(tmp_path)
+
+
+def test_parse_plays_keeps_music_only_and_drops_duplicates(plays):
+    # 9 rows: 1 exact duplicate, 1 podcast episode, 1 audiobook.
+    assert len(plays) == 6
+    assert {play.track_uri for play in plays} == {
+        "spotify:track:fakeA",
+        "spotify:track:fakeB",
+        "spotify:track:fakeC",
+    }
+
+
+def test_parse_plays_uses_local_time_for_the_year():
+    records = json.loads(next(EXPORT.rglob("*.json")).read_text())
+    last_2024_utc = [r for r in records if r["ts"] == "2024-12-31T22:30:00Z"]
+
+    assert parse_plays(last_2024_utc, tz=UTC)[0].played_at.year == 2024
+    assert parse_plays(last_2024_utc, tz=KYIV)[0].played_at.year == 2025
+
+
+def test_minutes_per_year_newest_first(plays):
+    assert minutes_per_year(plays) == [(2025, 2), (2024, 11), (2023, 1)]
+
+
+def test_years_newest_first(plays):
+    assert years(plays) == [2025, 2024, 2023]
+
+
+def test_wrapped_tops_by_time_and_newest_track_name(plays):
+    assert wrapped(plays, 2024) == Wrapped(
+        year=2024,
+        total_minutes=11,
+        top_artists=[("Artist Two", 6), ("Artist One", 5)],
+        top_tracks=[
+            ("Song A (Remastered)", "Artist One", 5),
+            ("Song B", "Artist Two", 4),
+            ("Song C", "Artist Two", 2),
+        ],
+    )
+
+
+def test_wrapped_limits_to_top_n(plays):
+    result = wrapped(plays, 2024, top_n=1)
+    assert result.top_artists == [("Artist Two", 6)]
+    assert len(result.top_tracks) == 1
+
+
+def render(app, size=(80, 30)) -> str:
+    return "\n".join(line.decode() for line in app.frame.render(size).text)
+
+
+def test_wrapped_tab_starts_on_newest_year_and_moves_with_arrows():
+    app = build_app(None, ExportHistory(lambda: load_plays(EXPORT, tz=KYIV)))
+
+    app.show(5)
+    assert "2025" in render(app) and "Song B" in render(app)
+
+    app.handle_key("left")
+    assert " 2024 " in render(app) and "Song A (Remastered)" in render(app)
+
+    app.handle_key("left")
+    app.handle_key("left")  # already the oldest year
+    assert " 2023 " in render(app)
+
+    app.handle_key("right")
+    assert " 2024 " in render(app)
+
+
+def test_export_tabs_show_missing_export(tmp_path):
+    app = build_app(None, ExportHistory(lambda: load_plays(tmp_path)))
+
+    app.show(4)
+    assert "No export loaded" in render(app)

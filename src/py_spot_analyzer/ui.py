@@ -2,6 +2,7 @@ from typing import Any
 
 import urwid
 
+from py_spot_analyzer.export import Play, Wrapped, load_plays, minutes_per_year, wrapped, years
 from py_spot_analyzer.spotify import SpotifyClient
 
 PALETTE: list[tuple[str, str, str]] = [
@@ -14,6 +15,7 @@ PALETTE: list[tuple[str, str, str]] = [
 ]
 
 PADDING: int = 2
+BAR_WIDTH: int = 30
 
 
 def rows_view(rows: list[tuple[str, str]]) -> urwid.Widget:
@@ -31,6 +33,25 @@ def rows_view(rows: list[tuple[str, str]]) -> urwid.Widget:
 
 def message_view(markup: Any) -> urwid.Widget:
     return urwid.Filler(urwid.Text(markup), valign="top")
+
+
+def minutes_text(minutes: int) -> str:
+    return f"{minutes:,} min ({minutes // 60:,} h)"
+
+
+def ranked_rows(items: list[tuple[str, int]]) -> list[urwid.Widget]:
+    """Numbered "name ... N min" lines."""
+    return [
+        urwid.Columns(
+            [
+                (4, urwid.Text(f"{rank:>2}.")),
+                urwid.Text(name, wrap="ellipsis"),
+                (12, urwid.Text(f"{minutes:,} min", align="right")),
+            ],
+            dividechars=1,
+        )
+        for rank, (name, minutes) in enumerate(items, 1)
+    ]
 
 
 class Tab:
@@ -79,6 +100,78 @@ class OverviewTab(Tab):
                 ("Playlists:", f"{data.own_playlists} own · {data.followed_playlists} followed"),
             ]
         )
+
+
+class ExportHistory:
+    """The plays from the data export, read once and shared by the export tabs."""
+
+    def __init__(self, loader=load_plays):
+        self.loader = loader
+        self._plays: list[Play] | None = None
+
+    def plays(self) -> list[Play]:
+        if self._plays is None:
+            self._plays = self.loader()
+        return self._plays
+
+
+class ListeningTimeTab(Tab):
+    title = "Listening time"
+
+    def __init__(self, history: ExportHistory):
+        self.history = history
+
+    def load(self) -> list[tuple[int, int]]:
+        return minutes_per_year(self.history.plays())
+
+    def view(self, data: list[tuple[int, int]]) -> urwid.Widget:
+        most = max((minutes for _, minutes in data), default=0) or 1
+        rows = [
+            (str(year), f"{minutes_text(minutes):<24} {'█' * round(BAR_WIDTH * minutes / most)}")
+            for year, minutes in data
+        ]
+        rows += [("", ""), ("Total:", minutes_text(sum(minutes for _, minutes in data)))]
+        return rows_view(rows)
+
+
+class WrappedTab(Tab):
+    title = "Wrapped"
+
+    def __init__(self, history: ExportHistory):
+        self.history = history
+        self.years: list[int] = []  # newest first
+        self.index = 0
+
+    def load(self) -> Wrapped:
+        plays = self.history.plays()
+        self.years = years(plays)
+        if not self.years:
+            raise ValueError("The export has no music plays.")
+        return wrapped(plays, self.years[self.index])
+
+    def keypress(self, key: str) -> bool:
+        if key == "left" and self.index < len(self.years) - 1:
+            self.index += 1  # older year
+            return True
+        if key == "right" and self.index > 0:
+            self.index -= 1  # newer year
+            return True
+        return False
+
+    def view(self, data: Wrapped) -> urwid.Widget:
+        widgets: list[urwid.Widget] = [
+            urwid.Text(
+                [("tab_active", f" {data.year} "), f"   ←/→: year ({self.years[-1]}–{self.years[0]})"]
+            ),
+            urwid.Text(f"Total: {minutes_text(data.total_minutes)}"),
+            urwid.Divider(),
+            urwid.Text(("tab_active", " Top artists ")),
+            *ranked_rows(data.top_artists),
+            urwid.Divider(),
+            urwid.Text(("tab_active", " Top tracks ")),
+            *ranked_rows([(f"{track} — {artist}", minutes) for track, artist, minutes in data.top_tracks]),
+        ]
+        return urwid.ListBox(urwid.SimpleListWalker(widgets))
 
 
 class App:
@@ -172,14 +265,15 @@ class App:
         self.loop.run()
 
 
-def build_app(client: SpotifyClient) -> App:
+def build_app(client: SpotifyClient, history: ExportHistory | None = None) -> App:
+    history = history or ExportHistory()
     return App(
         [
             OverviewTab(client),
             PlaceholderTab("Top artists"),
             PlaceholderTab("Top tracks"),
             PlaceholderTab("Recently played"),
-            PlaceholderTab("Listening time"),
-            PlaceholderTab("Wrapped"),
+            ListeningTimeTab(history),
+            WrappedTab(history),
         ]
     )
