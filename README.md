@@ -6,7 +6,7 @@ A personal tool: it reads only your own account.
 
 ### Status
 
-Today the app has the Overview tab (account name, liked tracks, saved albums, followed artists, playlists) and the two tabs from the data export: Listening time and Wrapped. Work on v1.0 is in progress (see the roadmap below).
+Version 1.0: all six tabs of the roadmap below work. Tabs 1–4 read the Spotify Web API; tabs 5–6 read your data export.
 
 ### Requirements
 
@@ -24,6 +24,19 @@ Today the app has the Overview tab (account name, liked tracks, saved albums, fo
 
 On the first run, a browser opens for the Spotify login. The login token is saved in `.cache` in the project directory.
 
+### Usage
+
+| Key | Action |
+| --- | --- |
+| `1`–`6` | Open a tab |
+| `Tab` / `→`, `Shift+Tab` / `←` | Next / previous tab |
+| `s` / `m` / `l` | Top artists and Top tracks: last 4 weeks / 6 months / 1 year (starts on 6 months) |
+| `[` / `]` | Wrapped: older / newer year (starts on the newest year) |
+| `r` | Retry a tab that shows an error |
+| `q` | Quit |
+
+A tab loads when you first open it, and the app keeps the result until you quit. The two export tabs read the whole export once (several seconds for a big export).
+
 ### Roadmap: v1.0
 
 v1.0 is a fixed list. Anything else goes to "Later".
@@ -32,21 +45,21 @@ v1.0 is a fixed list. Anything else goes to "Later".
 
 - Move from Poetry to `uv`, with a `src/py_spot_analyzer/` package and a `py-spot-analyzer` command. (done)
 - Python `>=3.12`. (done)
-- `pytest` tests for the statistics code (recorded Spotify responses, no live calls).
+- `pytest` tests for the statistics code (fake Spotify responses, no live calls). (done)
 
 **Features from the Spotify Web API**
 
-1. **Overview:** account name, liked tracks, saved albums, followed artists, playlists.
-2. **Top artists:** up to 50, for the last 4 weeks, 6 months or 1 year.
-3. **Top tracks:** up to 50, for the same periods.
-4. **Recently played:** the last 50 plays (the API gives no more).
+1. **Overview:** account name, liked tracks, saved albums, followed artists, playlists. (done)
+2. **Top artists:** up to 50, for the last 4 weeks, 6 months or 1 year (`s`/`m`/`l`). (done)
+3. **Top tracks:** up to 50, for the same periods. (done)
+4. **Recently played:** the last 50 plays (the API gives no more), in local time. (done)
 
 **Features from your Spotify data export (optional)**
 
 The Web API has no listening time and no full history. These features read your **Extended streaming history** from `data/` (see [Getting your Spotify data export](#getting-your-spotify-data-export)). Without an export, they show "No export loaded".
 
 5. **Listening time:** minutes listened per year, over the whole account lifetime. (done)
-6. **Your Wrapped:** the top artists and tracks by time played, for a year you choose (`←`/`→` changes the year). (done)
+6. **Your Wrapped:** the top artists and tracks by time played, for a year you choose (`[`/`]` changes the year). (done)
 
 ### Getting your Spotify data export
 
