@@ -44,10 +44,6 @@ class FakeSpotify:
         self.calls.append(("top_tracks", {"limit": limit, "time_range": time_range}))
         return self.fixture["top_tracks"][time_range]
 
-    def current_user_recently_played(self, limit: int = 50, after=None, before=None) -> dict:
-        self.calls.append(("recently_played", {"limit": limit}))
-        return self.fixture["recently_played"]
-
 
 @pytest.fixture
 def overview_sp() -> FakeSpotify:
@@ -56,4 +52,4 @@ def overview_sp() -> FakeSpotify:
 
 @pytest.fixture
 def top_sp() -> FakeSpotify:
-    return FakeSpotify(load_fixture("top_and_recent.json"))
+    return FakeSpotify(load_fixture("top.json"))

@@ -1,7 +1,7 @@
 import os
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime, tzinfo
 
 import spotipy
 from dotenv import load_dotenv
@@ -14,7 +14,6 @@ SCOPES: tuple[str, ...] = (
     "playlist-read-private",  # private playlists in /me/playlists
     "playlist-read-collaborative",  # collaborative playlists in /me/playlists
     "user-top-read",  # top artists / tracks
-    "user-read-recently-played",  # recently played
 )
 
 
@@ -24,7 +23,7 @@ TIME_RANGES: dict[str, tuple[str, str]] = {
     "m": ("medium_term", "6 months"),
     "l": ("long_term", "1 year"),
 }
-TOP_LIMIT: int = 50  # the API maximum for top items and recently played
+TOP_LIMIT: int = 50  # the API maximum for top items
 
 
 @dataclass(frozen=True)
@@ -49,31 +48,34 @@ def count_playlists(playlists: Iterable[dict], user_id: str) -> tuple[int, int]:
 
 
 @dataclass(frozen=True)
+class Genres:
+    counts: list[tuple[str, int]]  # (genre, number of artists with it), most first
+    artists: int
+    without_genre: int  # Spotify marks artist genres as deprecated; many are empty
+
+
+def count_genres(artists: Iterable[dict]) -> Genres:
+    """Count how many of the given artists have each genre."""
+    counter: Counter[str] = Counter()
+    total = without = 0
+    for artist in artists:
+        total += 1
+        genres = set(artist.get("genres") or [])
+        if not genres:
+            without += 1
+        counter.update(genres)
+    counts = sorted(counter.items(), key=lambda item: (-item[1], item[0]))
+    return Genres(counts=counts, artists=total, without_genre=without)
+
+
+@dataclass(frozen=True)
 class Track:
     name: str
     artists: str  # "Artist One, Artist Two"
 
 
-@dataclass(frozen=True)
-class RecentPlay:
-    played_at: datetime  # local time
-    track: Track
-
-
 def parse_track(track: dict) -> Track:
     return Track(name=track["name"], artists=", ".join(a["name"] for a in track["artists"]))
-
-
-def parse_recent(items: Iterable[dict], tz: tzinfo | None = None) -> list[RecentPlay]:
-    """Recently played items, newest first; `played_at` (UTC) converted to `tz` (default: local)."""
-    plays = [
-        RecentPlay(
-            played_at=datetime.fromisoformat(item["played_at"]).astimezone(tz),
-            track=parse_track(item["track"]),
-        )
-        for item in items
-    ]
-    return sorted(plays, key=lambda play: play.played_at, reverse=True)
 
 
 class SpotifyClient:
@@ -118,9 +120,10 @@ class SpotifyClient:
         page = self.sp.current_user_top_artists(limit=TOP_LIMIT, time_range=time_range)
         return [artist["name"] for artist in page["items"]]
 
+    def top_genres(self, time_range: str) -> Genres:
+        page = self.sp.current_user_top_artists(limit=TOP_LIMIT, time_range=time_range)
+        return count_genres(page["items"])
+
     def top_tracks(self, time_range: str) -> list[Track]:
         page = self.sp.current_user_top_tracks(limit=TOP_LIMIT, time_range=time_range)
         return [parse_track(track) for track in page["items"]]
-
-    def recently_played(self) -> list[RecentPlay]:
-        return parse_recent(self.sp.current_user_recently_played(limit=TOP_LIMIT)["items"])

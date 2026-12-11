@@ -30,7 +30,7 @@ On the first run, a browser opens for the Spotify login. The login token is save
 | --- | --- |
 | `1`–`6` | Open a tab |
 | `Tab` / `→`, `Shift+Tab` / `←` | Next / previous tab |
-| `s` / `m` / `l` | Top artists and Top tracks: last 4 weeks / 6 months / 1 year (starts on 6 months) |
+| `s` / `m` / `l` | Top artists, Top tracks and Genres: last 4 weeks / 6 months / 1 year (starts on 6 months) |
 | `[` / `]` | Wrapped: older / newer year (starts on the newest year) |
 | `r` | Retry a tab that shows an error |
 | `q` | Quit |
@@ -52,7 +52,7 @@ v1.0 is a fixed list. Anything else goes to "Later".
 1. **Overview:** account name, liked tracks, saved albums, followed artists, playlists. (done)
 2. **Top artists:** up to 50, for the last 4 weeks, 6 months or 1 year (`s`/`m`/`l`). (done)
 3. **Top tracks:** up to 50, for the same periods. (done)
-4. **Recently played:** the last 50 plays (the API gives no more), in local time. (done)
+4. **Genres:** the genres of your top 50 artists, for the same periods, with the number of artists per genre. Spotify marks artist genres as deprecated, so some artists have none; the tab shows how many. (done)
 
 **Features from your Spotify data export (optional)**
 
@@ -75,7 +75,7 @@ How the app counts:
 - Music only. Podcast episodes and audiobooks are left out.
 - Time is the `ms_played` of each play, so short and skipped plays count only with the time you really listened.
 - Years are in the local time of your computer. Spotify stores UTC, so a play near midnight on 31 December can move to the next year.
-- Exact duplicate rows in the export (same time, track, play time, start and end reason) are counted once.
+- Exact duplicate rows in the export (the same values in every field the app reads: time, track, artist, play time, start and end reason) are counted once.
 
 The real files differ a little from the PDF: `ts` looks like `2019-08-28T16:56:17Z`, the IP field is `ip_addr`, and there are `audiobook_*` fields.
 
@@ -85,6 +85,5 @@ Sources: [Data rights and privacy settings](https://support.spotify.com/us/artic
 
 ### Later (not in v1.0)
 
-- Genres (Spotify marks artist genres as deprecated, and they can be empty).
 - Listening by hour or weekday.
 - A background job that saves recently played tracks to build your own history.

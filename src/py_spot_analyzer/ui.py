@@ -3,7 +3,7 @@ from typing import Any
 import urwid
 
 from py_spot_analyzer.export import Play, Wrapped, load_plays, minutes_per_year, wrapped, years
-from py_spot_analyzer.spotify import TIME_RANGES, RecentPlay, SpotifyClient, Track
+from py_spot_analyzer.spotify import TIME_RANGES, Genres, SpotifyClient, Track
 
 PALETTE: list[tuple[str, str, str]] = [
     ("header", "white,bold", "dark blue"),
@@ -39,14 +39,14 @@ def minutes_text(minutes: int) -> str:
     return f"{minutes:,} min ({minutes // 60:,} h)"
 
 
-def ranked_rows(items: list[tuple[str, int]]) -> list[urwid.Widget]:
-    """Numbered "name ... N min" lines."""
+def ranked_rows(items: list[tuple[str, int]], unit: str = "min") -> list[urwid.Widget]:
+    """Numbered "name ... N <unit>" lines."""
     return [
         urwid.Columns(
             [
                 (4, urwid.Text(f"{rank:>2}.")),
                 urwid.Text(name, wrap="ellipsis"),
-                (12, urwid.Text(f"{minutes:,} min", align="right")),
+                (12, urwid.Text(f"{minutes:,} {unit}", align="right")),
             ],
             dividechars=1,
         )
@@ -100,12 +100,15 @@ class TopTab(Tab):
     def names(self, data: Any) -> list[str]:
         raise NotImplementedError
 
+    def rows(self, data: Any) -> list[urwid.Widget]:
+        """The lines under the period bar; empty when there is no data."""
+        return numbered_rows(self.names(data))
+
     def view(self, data: Any) -> urwid.Widget:
         periods: list = []
         for key, (_, label) in TIME_RANGES.items():
             periods += [("tab_active" if key == self.period else "body", f" {label} "), " "]
-        names = self.names(data)
-        rows = numbered_rows(names) if names else [urwid.Text("No data for this period.")]
+        rows = self.rows(data) or [urwid.Text("No data for this period.")]
         header = urwid.Text([*periods, "  s/m/l: period"])
         return urwid.ListBox(urwid.SimpleListWalker([header, urwid.Divider(), *rows]))
 
@@ -130,32 +133,19 @@ class TopTracksTab(TopTab):
         return [track_text(track) for track in data]
 
 
-class RecentlyPlayedTab(Tab):
-    title = "Recently played"
+class GenresTab(TopTab):
+    """Genres of the top 50 artists: how many of those artists have each genre."""
 
-    def __init__(self, client: SpotifyClient):
-        self.client = client
+    title = "Genres"
 
-    def load(self) -> list[RecentPlay]:
-        return self.client.recently_played()
+    def load(self) -> Genres:
+        return self.client.top_genres(self.time_range())
 
-    def view(self, data: list[RecentPlay]) -> urwid.Widget:
-        if not data:
-            return message_view("No recent plays.")
-        return urwid.ListBox(
-            urwid.SimpleListWalker(
-                [
-                    urwid.Columns(
-                        [
-                            (11, urwid.Text(play.played_at.strftime("%d.%m %H:%M"))),
-                            urwid.Text(track_text(play.track), wrap="ellipsis"),
-                        ],
-                        dividechars=1,
-                    )
-                    for play in data
-                ]
-            )
-        )
+    def rows(self, data: Genres) -> list[urwid.Widget]:
+        if not data.counts:
+            return []
+        note = f"From your top {data.artists} artists; {data.without_genre} of them have no genre."
+        return [urwid.Text(note), urwid.Divider(), *ranked_rows(data.counts, unit="artists")]
 
 
 class OverviewTab(Tab):
@@ -351,7 +341,7 @@ def build_app(client: SpotifyClient, history: ExportHistory | None = None) -> Ap
             OverviewTab(client),
             TopArtistsTab(client),
             TopTracksTab(client),
-            RecentlyPlayedTab(client),
+            GenresTab(client),
             ListeningTimeTab(history),
             WrappedTab(history),
         ]

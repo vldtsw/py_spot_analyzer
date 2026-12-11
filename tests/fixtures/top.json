@@ -1,7 +1,11 @@
 {
   "top_artists": {
     "short_term": {"items": [{"name": "Artist Short"}]},
-    "medium_term": {"items": [{"name": "Artist One"}, {"name": "Artist Two"}]},
+    "medium_term": {"items": [
+      {"name": "Artist One", "genres": ["techno", "ambient"]},
+      {"name": "Artist Two", "genres": ["techno"]},
+      {"name": "Artist Three", "genres": []}
+    ]},
     "long_term": {"items": []}
   },
   "top_tracks": {
@@ -11,11 +15,5 @@
       {"name": "Song B", "artists": [{"name": "Artist Two"}]}
     ]},
     "long_term": {"items": []}
-  },
-  "recently_played": {
-    "items": [
-      {"played_at": "2025-06-01T09:00:00.123Z", "track": {"name": "Song B", "artists": [{"name": "Artist Two"}]}},
-      {"played_at": "2025-06-01T21:30:00.000Z", "track": {"name": "Song A", "artists": [{"name": "Artist One"}]}}
-    ]
   }
 }
