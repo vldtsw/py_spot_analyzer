@@ -157,6 +157,14 @@ def tops(plays: Iterable[Play], top_n: int = TOP_N) -> Tops:
     )
 
 
+def wrapped_by_year(plays: Iterable[Play], top_n: int = TOP_N) -> dict[int, Wrapped]:
+    """`wrapped` for every year, with one pass to split the plays by year."""
+    by_year: dict[int, list[Play]] = defaultdict(list)
+    for play in plays:
+        by_year[play.played_at.year].append(play)
+    return {year: wrapped(year_plays, year, top_n) for year, year_plays in by_year.items()}
+
+
 def wrapped(plays: Iterable[Play], year: int, top_n: int = TOP_N) -> Wrapped:
     """Total minutes and the top artists and tracks by time played in one year."""
     result = tops((play for play in plays if play.played_at.year == year), top_n)

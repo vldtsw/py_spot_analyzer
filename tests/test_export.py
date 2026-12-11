@@ -14,6 +14,7 @@ from py_spot_analyzer.export import (
     read_records,
     tops,
     wrapped,
+    wrapped_by_year,
     years,
 )
 from py_spot_analyzer.ui import ExportHistory, build_app
@@ -81,7 +82,7 @@ def test_wrapped_limits_to_top_n(plays):
     assert len(result.top_tracks) == 1
 
 
-def render(app, size=(80, 30)) -> str:
+def render(app, size=(120, 40)) -> str:
     return "\n".join(line.decode() for line in app.frame.render(size).text)
 
 
@@ -109,15 +110,26 @@ def test_export_tabs_show_missing_export(tmp_path):
     assert "No export loaded" in render(app)
 
 
-def test_arrows_switch_tabs_and_wrap_around(tmp_path):
+def test_up_down_switch_tabs_and_wrap_around(tmp_path):
     app = build_app(None, ExportHistory(lambda: load_plays(tmp_path)))
 
     app.show(4)
-    app.handle_key("right")
+    app.handle_key("down")
     assert app.current == 5
-    app.handle_key("right")
+    app.handle_key("down")
     assert app.current == 0
+    app.handle_key("up")
+    assert app.current == 5
+
+
+def test_left_right_move_the_wrapped_year_and_stop_at_the_ends():
+    app = build_app(None, ExportHistory(lambda: load_plays(EXPORT, tz=KYIV)))
+
+    app.show(5)  # newest year, 2025
+    app.handle_key("right")  # already the newest
+    assert app.tabs[5].period_id() == "2025"
     app.handle_key("left")
+    assert app.tabs[5].period_id() == "2024" and " 2024 " in render(app)
     assert app.current == 5
 
 
@@ -136,3 +148,17 @@ def test_tops_over_all_years(plays):
     assert result.top_artists == [("Artist Two", 9), ("Artist One", 5)]
     assert result.top_tracks[0] == ("Song B", "Artist Two", 6)
     assert result.last_play == datetime(2025, 1, 1, 0, 30, tzinfo=KYIV)
+
+
+def test_root_takes_keys_while_a_popup_without_selectable_widgets_is_open(tmp_path):
+    app = build_app(None, ExportHistory(lambda: load_plays(tmp_path)))
+    app.show(4)
+
+    app.handle_key("?")
+    assert app.frame.popup_open and app.frame.selectable()  # else MainLoop drops the keys
+    app.frame.keypress((120, 40), "esc")
+    assert not app.frame.popup_open
+
+
+def test_wrapped_by_year_matches_wrapped_for_each_year(plays):
+    assert wrapped_by_year(plays) == {year: wrapped(plays, year) for year in years(plays)}

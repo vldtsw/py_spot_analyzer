@@ -1,7 +1,7 @@
 from py_spot_analyzer.spotify import Genres, SpotifyClient, Track, count_genres
 from py_spot_analyzer.ui import ExportHistory, build_app
 
-def render(app, size=(80, 30)) -> str:
+def render(app, size=(120, 40)) -> str:
     return "\n".join(line.decode() for line in app.frame.render(size).text)
 
 
@@ -29,10 +29,14 @@ def test_top_tabs_start_on_6_months_and_switch_with_s_m_l(top_sp):
     app.handle_key("l")
     assert "No data for this period." in render(app)
 
+    app.handle_key("left")  # one chip to the left: 6 months
+    assert "1.  Artist One" in render(app) and app.current == 1
+    app.handle_key("l")
+
     app.show(2)  # each tab keeps its own period
     assert "Song A — Artist One, Guest" in render(app)
     assert [call[1]["time_range"] for call in top_sp.calls] == [
-        "medium_term", "short_term", "long_term", "medium_term"
+        "medium_term", "short_term", "long_term", "medium_term"  # a period seen before is not asked again
     ]
 
 
@@ -104,3 +108,57 @@ def test_all_time_without_export_shows_the_error(top_sp, tmp_path):
     app.show(1)
     app.handle_key("a")
     assert "No export loaded" in render(app)
+
+
+def test_too_small_window_asks_for_a_bigger_one(top_sp):
+    app = build_app(SpotifyClient(sp=top_sp), ExportHistory(lambda: []))
+    app.show(1)
+
+    assert "Make the window bigger" in render(app, (99, 30))
+    assert "Make the window bigger" not in render(app, (100, 30))
+
+
+def test_click_on_sidebar_opens_the_tab(top_sp):
+    app = build_app(SpotifyClient(sp=top_sp), ExportHistory(lambda: []))
+    app.show(1)
+    screen = render(app).splitlines()
+    row = next(i for i, line in enumerate(screen) if "Top tracks" in line and line.startswith("│"))
+
+    app.frame.mouse_event((120, 40), "mouse press", 1, 5, row, True)
+    assert app.current == 2
+
+
+def test_click_on_a_period_chip_and_the_period_picker(top_sp):
+    app = build_app(SpotifyClient(sp=top_sp), ExportHistory(lambda: []))
+    app.show(1)
+    screen = render(app).splitlines()
+    row = next(i for i, line in enumerate(screen) if "4 weeks" in line)
+
+    app.frame.mouse_event((120, 40), "mouse press", 1, screen[row].index("4 weeks"), row, True)
+    assert "1.  Artist Short" in render(app)
+
+    app.handle_key("p")  # popup list, focus on the current period
+    app.frame.keypress((120, 40), "down")
+    app.frame.keypress((120, 40), "enter")
+    assert not app.frame.popup_open
+    assert app.tabs[1].period == "m" and "1.  Artist One" in render(app)
+    assert [call[1]["time_range"] for call in top_sp.calls] == ["medium_term", "short_term"]
+
+
+def test_genres_and_top_artists_share_one_api_call_per_period(top_sp):
+    client = SpotifyClient(sp=top_sp)
+
+    client.top_artists("short_term")
+    client.top_genres("short_term")
+    assert top_sp.calls == [("top_artists", {"limit": 50, "time_range": "short_term"})]
+
+
+def test_warm_fills_every_period_without_changing_the_shown_one(top_sp):
+    app = build_app(SpotifyClient(sp=top_sp), fake_export())
+    tab = app.tabs[1]
+
+    tab.warm()
+    assert tab.period == "m" and set(tab.cache) == {"s", "m", "l", "a"}
+    app.show(1)
+    app.handle_key("s")
+    assert len(top_sp.calls) == 3  # s, m, l once each; showing them asks nothing more

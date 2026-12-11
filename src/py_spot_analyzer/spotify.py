@@ -91,6 +91,7 @@ class SpotifyClient:
                 )
             )
         self.sp: spotipy.Spotify = sp
+        self._top_artist_pages: dict[str, dict] = {}  # time_range -> page; Top artists and Genres share it
 
     def login(self) -> None:
         """Get a valid token now; opens the browser login if the cached one is missing or has other scopes."""
@@ -116,13 +117,18 @@ class SpotifyClient:
             followed_playlists=followed,
         )
 
+    def _top_artists_page(self, time_range: str) -> dict:
+        if time_range not in self._top_artist_pages:
+            self._top_artist_pages[time_range] = self.sp.current_user_top_artists(
+                limit=TOP_LIMIT, time_range=time_range
+            )
+        return self._top_artist_pages[time_range]
+
     def top_artists(self, time_range: str) -> list[str]:
-        page = self.sp.current_user_top_artists(limit=TOP_LIMIT, time_range=time_range)
-        return [artist["name"] for artist in page["items"]]
+        return [artist["name"] for artist in self._top_artists_page(time_range)["items"]]
 
     def top_genres(self, time_range: str) -> Genres:
-        page = self.sp.current_user_top_artists(limit=TOP_LIMIT, time_range=time_range)
-        return count_genres(page["items"])
+        return count_genres(self._top_artists_page(time_range)["items"])
 
     def top_tracks(self, time_range: str) -> list[Track]:
         page = self.sp.current_user_top_tracks(limit=TOP_LIMIT, time_range=time_range)
