@@ -84,20 +84,20 @@ def render(app, size=(80, 30)) -> str:
     return "\n".join(line.decode() for line in app.frame.render(size).text)
 
 
-def test_wrapped_tab_starts_on_newest_year_and_moves_with_arrows():
+def test_wrapped_tab_starts_on_newest_year_and_moves_with_brackets():
     app = build_app(None, ExportHistory(lambda: load_plays(EXPORT, tz=KYIV)))
 
     app.show(5)
     assert "2025" in render(app) and "Song B" in render(app)
 
-    app.handle_key("left")
+    app.handle_key("[")
     assert " 2024 " in render(app) and "Song A (Remastered)" in render(app)
 
-    app.handle_key("left")
-    app.handle_key("left")  # already the oldest year
+    app.handle_key("[")
+    app.handle_key("[")  # already the oldest year
     assert " 2023 " in render(app)
 
-    app.handle_key("right")
+    app.handle_key("]")
     assert " 2024 " in render(app)
 
 
@@ -106,3 +106,23 @@ def test_export_tabs_show_missing_export(tmp_path):
 
     app.show(4)
     assert "No export loaded" in render(app)
+
+
+def test_arrows_switch_tabs_and_wrap_around(tmp_path):
+    app = build_app(None, ExportHistory(lambda: load_plays(tmp_path)))
+
+    app.show(4)
+    app.handle_key("right")
+    assert app.current == 5
+    app.handle_key("right")
+    assert app.current == 0
+    app.handle_key("left")
+    assert app.current == 5
+
+
+def test_mouse_events_are_ignored(tmp_path):
+    app = build_app(None, ExportHistory(lambda: load_plays(tmp_path)))
+
+    app.show(4)
+    app.handle_key(("mouse press", 4, 10, 5))
+    assert app.current == 4

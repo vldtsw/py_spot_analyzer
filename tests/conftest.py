@@ -15,7 +15,8 @@ class FakeSpotify:
 
     def __init__(self, fixture: dict):
         self.fixture = fixture
-        self._playlist_pages = iter(fixture["playlists_pages"])
+        self._playlist_pages = iter(fixture.get("playlists_pages", []))
+        self.calls: list[tuple[str, dict]] = []
 
     def current_user(self) -> dict:
         return self.fixture["current_user"]
@@ -35,7 +36,24 @@ class FakeSpotify:
     def next(self, page: dict) -> dict:
         return next(self._playlist_pages)
 
+    def current_user_top_artists(self, limit: int = 20, offset: int = 0, time_range: str = "medium_term") -> dict:
+        self.calls.append(("top_artists", {"limit": limit, "time_range": time_range}))
+        return self.fixture["top_artists"][time_range]
+
+    def current_user_top_tracks(self, limit: int = 20, offset: int = 0, time_range: str = "medium_term") -> dict:
+        self.calls.append(("top_tracks", {"limit": limit, "time_range": time_range}))
+        return self.fixture["top_tracks"][time_range]
+
+    def current_user_recently_played(self, limit: int = 50, after=None, before=None) -> dict:
+        self.calls.append(("recently_played", {"limit": limit}))
+        return self.fixture["recently_played"]
+
 
 @pytest.fixture
 def overview_sp() -> FakeSpotify:
     return FakeSpotify(load_fixture("overview.json"))
+
+
+@pytest.fixture
+def top_sp() -> FakeSpotify:
+    return FakeSpotify(load_fixture("top_and_recent.json"))

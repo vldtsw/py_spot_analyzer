@@ -1,6 +1,7 @@
 import os
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import datetime, tzinfo
 
 import spotipy
 from dotenv import load_dotenv
@@ -15,6 +16,15 @@ SCOPES: tuple[str, ...] = (
     "user-top-read",  # top artists / tracks
     "user-read-recently-played",  # recently played
 )
+
+
+# Key -> (Spotify time_range, label). Spotify documents long_term as "about 1 year".
+TIME_RANGES: dict[str, tuple[str, str]] = {
+    "s": ("short_term", "4 weeks"),
+    "m": ("medium_term", "6 months"),
+    "l": ("long_term", "1 year"),
+}
+TOP_LIMIT: int = 50  # the API maximum for top items and recently played
 
 
 @dataclass(frozen=True)
@@ -36,6 +46,34 @@ def count_playlists(playlists: Iterable[dict], user_id: str) -> tuple[int, int]:
         else:
             followed += 1
     return own, followed
+
+
+@dataclass(frozen=True)
+class Track:
+    name: str
+    artists: str  # "Artist One, Artist Two"
+
+
+@dataclass(frozen=True)
+class RecentPlay:
+    played_at: datetime  # local time
+    track: Track
+
+
+def parse_track(track: dict) -> Track:
+    return Track(name=track["name"], artists=", ".join(a["name"] for a in track["artists"]))
+
+
+def parse_recent(items: Iterable[dict], tz: tzinfo | None = None) -> list[RecentPlay]:
+    """Recently played items, newest first; `played_at` (UTC) converted to `tz` (default: local)."""
+    plays = [
+        RecentPlay(
+            played_at=datetime.fromisoformat(item["played_at"]).astimezone(tz),
+            track=parse_track(item["track"]),
+        )
+        for item in items
+    ]
+    return sorted(plays, key=lambda play: play.played_at, reverse=True)
 
 
 class SpotifyClient:
@@ -75,3 +113,14 @@ class SpotifyClient:
             own_playlists=own,
             followed_playlists=followed,
         )
+
+    def top_artists(self, time_range: str) -> list[str]:
+        page = self.sp.current_user_top_artists(limit=TOP_LIMIT, time_range=time_range)
+        return [artist["name"] for artist in page["items"]]
+
+    def top_tracks(self, time_range: str) -> list[Track]:
+        page = self.sp.current_user_top_tracks(limit=TOP_LIMIT, time_range=time_range)
+        return [parse_track(track) for track in page["items"]]
+
+    def recently_played(self) -> list[RecentPlay]:
+        return parse_recent(self.sp.current_user_recently_played(limit=TOP_LIMIT)["items"])

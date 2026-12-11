@@ -1,0 +1,21 @@
+{
+  "top_artists": {
+    "short_term": {"items": [{"name": "Artist Short"}]},
+    "medium_term": {"items": [{"name": "Artist One"}, {"name": "Artist Two"}]},
+    "long_term": {"items": []}
+  },
+  "top_tracks": {
+    "short_term": {"items": [{"name": "Song S", "artists": [{"name": "Artist Short"}]}]},
+    "medium_term": {"items": [
+      {"name": "Song A", "artists": [{"name": "Artist One"}, {"name": "Guest"}]},
+      {"name": "Song B", "artists": [{"name": "Artist Two"}]}
+    ]},
+    "long_term": {"items": []}
+  },
+  "recently_played": {
+    "items": [
+      {"played_at": "2025-06-01T09:00:00.123Z", "track": {"name": "Song B", "artists": [{"name": "Artist Two"}]}},
+      {"played_at": "2025-06-01T21:30:00.000Z", "track": {"name": "Song A", "artists": [{"name": "Artist One"}]}}
+    ]
+  }
+}

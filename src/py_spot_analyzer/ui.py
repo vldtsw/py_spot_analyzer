@@ -3,7 +3,7 @@ from typing import Any
 import urwid
 
 from py_spot_analyzer.export import Play, Wrapped, load_plays, minutes_per_year, wrapped, years
-from py_spot_analyzer.spotify import SpotifyClient
+from py_spot_analyzer.spotify import TIME_RANGES, RecentPlay, SpotifyClient, Track
 
 PALETTE: list[tuple[str, str, str]] = [
     ("header", "white,bold", "dark blue"),
@@ -70,15 +70,92 @@ class Tab:
         return False
 
 
-class PlaceholderTab(Tab):
-    def __init__(self, title: str):
-        self.title = title
+def numbered_rows(names: list[str]) -> list[urwid.Widget]:
+    return [
+        urwid.Columns([(4, urwid.Text(f"{rank:>2}.")), urwid.Text(name, wrap="ellipsis")], dividechars=1)
+        for rank, name in enumerate(names, 1)
+    ]
 
-    def load(self) -> None:
-        return None
 
-    def view(self, data: None) -> urwid.Widget:
-        return message_view("Coming in a later v1.0 step.")
+def track_text(track: Track) -> str:
+    return f"{track.name} — {track.artists}"
+
+
+class TopTab(Tab):
+    """Top items for a period; `s`/`m`/`l` switch between 4 weeks, 6 months and 1 year."""
+
+    def __init__(self, client: SpotifyClient):
+        self.client = client
+        self.period = "m"
+
+    def time_range(self) -> str:
+        return TIME_RANGES[self.period][0]
+
+    def keypress(self, key: str) -> bool:
+        if key in TIME_RANGES and key != self.period:
+            self.period = key
+            return True
+        return False
+
+    def names(self, data: Any) -> list[str]:
+        raise NotImplementedError
+
+    def view(self, data: Any) -> urwid.Widget:
+        periods: list = []
+        for key, (_, label) in TIME_RANGES.items():
+            periods += [("tab_active" if key == self.period else "body", f" {label} "), " "]
+        names = self.names(data)
+        rows = numbered_rows(names) if names else [urwid.Text("No data for this period.")]
+        header = urwid.Text([*periods, "  s/m/l: period"])
+        return urwid.ListBox(urwid.SimpleListWalker([header, urwid.Divider(), *rows]))
+
+
+class TopArtistsTab(TopTab):
+    title = "Top artists"
+
+    def load(self) -> list[str]:
+        return self.client.top_artists(self.time_range())
+
+    def names(self, data: list[str]) -> list[str]:
+        return data
+
+
+class TopTracksTab(TopTab):
+    title = "Top tracks"
+
+    def load(self) -> list[Track]:
+        return self.client.top_tracks(self.time_range())
+
+    def names(self, data: list[Track]) -> list[str]:
+        return [track_text(track) for track in data]
+
+
+class RecentlyPlayedTab(Tab):
+    title = "Recently played"
+
+    def __init__(self, client: SpotifyClient):
+        self.client = client
+
+    def load(self) -> list[RecentPlay]:
+        return self.client.recently_played()
+
+    def view(self, data: list[RecentPlay]) -> urwid.Widget:
+        if not data:
+            return message_view("No recent plays.")
+        return urwid.ListBox(
+            urwid.SimpleListWalker(
+                [
+                    urwid.Columns(
+                        [
+                            (11, urwid.Text(play.played_at.strftime("%d.%m %H:%M"))),
+                            urwid.Text(track_text(play.track), wrap="ellipsis"),
+                        ],
+                        dividechars=1,
+                    )
+                    for play in data
+                ]
+            )
+        )
 
 
 class OverviewTab(Tab):
@@ -150,10 +227,10 @@ class WrappedTab(Tab):
         return wrapped(plays, self.years[self.index])
 
     def keypress(self, key: str) -> bool:
-        if key == "left" and self.index < len(self.years) - 1:
+        if key == "[" and self.index < len(self.years) - 1:
             self.index += 1  # older year
             return True
-        if key == "right" and self.index > 0:
+        if key == "]" and self.index > 0:
             self.index -= 1  # newer year
             return True
         return False
@@ -161,7 +238,7 @@ class WrappedTab(Tab):
     def view(self, data: Wrapped) -> urwid.Widget:
         widgets: list[urwid.Widget] = [
             urwid.Text(
-                [("tab_active", f" {data.year} "), f"   ←/→: year ({self.years[-1]}–{self.years[0]})"]
+                [("tab_active", f" {data.year} "), f"   [/]: year ({self.years[-1]}–{self.years[0]})"]
             ),
             urwid.Text(f"Total: {minutes_text(data.total_minutes)}"),
             urwid.Divider(),
@@ -189,7 +266,7 @@ class App:
             ]
         )
         footer = urwid.AttrMap(
-            urwid.Text(f" 1-{len(tabs)} / Tab: switch tab   r: retry   q: quit"), "footer"
+            urwid.Text(f" 1-{len(tabs)} / Tab / ←→: switch tab   r: retry   q: quit"), "footer"
         )
         self.body = urwid.AttrMap(urwid.Padding(message_view(""), left=PADDING, right=PADDING), "body")
         self.frame = urwid.Frame(header=header, body=self.body, footer=footer)
@@ -245,14 +322,16 @@ class App:
 
     # --- input -------------------------------------------------------------
 
-    def handle_key(self, key: str) -> None:
+    def handle_key(self, key: str | tuple) -> None:
+        if not isinstance(key, str):
+            return  # mouse events arrive as tuples, e.g. ("mouse press", 4, 10, 5)
         if key in ("q", "Q"):
             raise urwid.ExitMainLoop()
         if key.isdigit() and 1 <= int(key) <= len(self.tabs):
             self.show(int(key) - 1)
-        elif key == "tab":
+        elif key in ("tab", "right"):
             self.show((self.current + 1) % len(self.tabs))
-        elif key == "shift tab":
+        elif key in ("shift tab", "left"):
             self.show((self.current - 1) % len(self.tabs))
         elif key == "r" and self.current in self.errors:
             self.reload(self.current)
@@ -270,9 +349,9 @@ def build_app(client: SpotifyClient, history: ExportHistory | None = None) -> Ap
     return App(
         [
             OverviewTab(client),
-            PlaceholderTab("Top artists"),
-            PlaceholderTab("Top tracks"),
-            PlaceholderTab("Recently played"),
+            TopArtistsTab(client),
+            TopTracksTab(client),
+            RecentlyPlayedTab(client),
             ListeningTimeTab(history),
             WrappedTab(history),
         ]
